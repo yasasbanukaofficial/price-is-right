@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="460" viewBox="0 0 1280 460" role="img" aria-labelledby="title desc">
+<title id="title">PriceScribe — LLM-based product price prediction</title>
+<desc id="desc">Title graphic: PriceScribe. From product descriptions to estimated prices using classical ML, PyTorch neural networks, and LoRA or QLoRA fine-tuned open-weight LLMs.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="0.55" stop-color="#F6F9FC"/><stop offset="1" stop-color="#F1F8F7"/></linearGradient><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="68"/></filter><filter id="shadow" x="-25%" y="-25%" width="150%" height="165%"><feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#7C5A2A" flood-opacity="0.16"/></filter><clipPath id="clip"><rect width="1280" height="460" rx="28"/></clipPath><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#C28B4C" stroke-width="1" stroke-opacity="0.10"/></pattern><linearGradient id="tag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs>
+<rect width="1280" height="460" rx="28" fill="url(#bg)"/><g clip-path="url(#clip)"><circle cx="1030" cy="20" r="230" fill="#5EEAD4" opacity="0.24" filter="url(#glow)"/><circle cx="80" cy="470" r="240" fill="#FDBA74" opacity="0.18" filter="url(#glow)"/><rect width="1280" height="460" fill="url(#grid)"/></g><rect x="0.75" y="0.75" width="1278.5" height="458.5" rx="28" fill="none" stroke="#E7DBC9" stroke-width="1.5"/>
+<rect x="72" y="48" width="470" height="34" rx="17" fill="#FFFFFF" stroke="#E6DAC8" stroke-width="1"/>
+<circle cx="92" cy="65" r="7" fill="#0F766E" opacity="0.16"/>
+<circle cx="92" cy="65" r="3.5" fill="#0F766E"/>
+<text x="106" y="69" font-size="10.5" fill="#35455D" font-weight="700" letter-spacing="1.05" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">MACHINE LEARNING &#183; DEEP LEARNING &#183; LLM FINE-TUNING</text>
+<text x="72" y="174" font-size="82" fill="#0F1C30" font-weight="800" letter-spacing="-2.5" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">PRICE</text>
+<text x="72" y="254" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.5" fill="#B45309">SCRIBE.</text>
+<text x="72" y="304" font-size="19" fill="#5B6A80" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Can a model learn what a product is worth from its description?</text>
+<text x="72" y="332" font-size="19" fill="#5B6A80" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">From regression baselines to LoRA-tuned open-weight LLMs.</text>
+<rect x="72" y="360" width="132" height="36" rx="18" fill="#FFFFFF" stroke="#E6DAC8" stroke-width="1"/>
+<circle cx="91" cy="378" r="3.5" fill="#E11D48"/>
+<text x="103" y="382.5" font-size="12.5" fill="#35455D" font-weight="600" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">ML baselines</text>
+<rect x="214" y="360" width="104" height="36" rx="18" fill="#FFFFFF" stroke="#E6DAC8" stroke-width="1"/>
+<circle cx="233" cy="378" r="3.5" fill="#B45309"/>
+<text x="245" y="382.5" font-size="12.5" fill="#35455D" font-weight="600" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">PyTorch</text>
+<rect x="328" y="360" width="136" height="36" rx="18" fill="#FFFFFF" stroke="#E6DAC8" stroke-width="1"/>
+<circle cx="347" cy="378" r="3.5" fill="#0F766E"/>
+<text x="359" y="382.5" font-size="12.5" fill="#35455D" font-weight="600" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">LoRA / QLoRA</text>
+<rect x="474" y="360" width="118" height="36" rx="18" fill="#FFFFFF" stroke="#E6DAC8" stroke-width="1"/>
+<circle cx="493" cy="378" r="3.5" fill="#8793A5"/>
+<text x="505" y="382.5" font-size="12.5" fill="#35455D" font-weight="600" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Evaluation</text>
+<g transform="translate(1136 46) rotate(10)"><rect x="-35" y="-17" width="76" height="44" rx="12" fill="#000000" opacity="0.22"/><rect x="-38" y="-22" width="76" height="44" rx="12" fill="url(#tag)"/><circle cx="-24" cy="0" r="4.5" fill="#FFF8EC"/><text x="8" y="8" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="800" fill="#1A1206">$</text></g>
+<rect x="744" y="56" width="458" height="348" rx="26" fill="#FFFFFF" stroke="#E7DBC9" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="781" cy="89" r="4" fill="#E11D48"/>
+<circle cx="797" cy="89" r="4" fill="#F59E0B"/>
+<circle cx="813" cy="89" r="4" fill="#0F766E"/>
+<text x="830" y="93" font-size="10.5" fill="#5B6A80" font-weight="700" letter-spacing="1.45" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">PRICE PREDICTION PIPELINE</text>
+<rect x="1046" y="79" width="128" height="22" rx="11" fill="#FFFFFF" stroke="#E6DAC8" stroke-width="1"/>
+<text x="1110" y="94" font-size="9.5" fill="#0F766E" font-weight="700" text-anchor="middle" letter-spacing="1.05" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">TEXT &#8594; NUMBER</text>
+<line x1="772" y1="111" x2="1174" y2="111" stroke="#EEE5D8" stroke-width="1"/>
+<rect x="772" y="124" width="402" height="74" rx="14" fill="#F8F4EC" stroke="#EEE5D8" stroke-width="1"/>
+<text x="788" y="144" font-size="9.5" fill="#0F766E" font-weight="700" letter-spacing="1.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">INPUT &#183; PRODUCT DESCRIPTION</text>
+<text x="788" y="165" font-size="13.5" fill="#0F1C30" font-weight="500" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">"Wireless studio flash &#183; 300W &#183; 2.4G trigger"</text>
+<text x="788" y="184" font-size="11.5" fill="#5B6A80" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Built-in modeling lamp &#183; Bowen mount</text>
+<line x1="973" y1="198" x2="973" y2="218" stroke="#0F766E" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M967 214 L973 222 L979 214" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="772" y="224" width="402" height="58" rx="14" fill="#E8F8F4" stroke="#B5E3DA" stroke-width="1"/>
+<line x1="791" y1="240" x2="806" y2="246.5" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="791" y1="240" x2="806" y2="259.5" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="791" y1="253" x2="806" y2="246.5" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="791" y1="253" x2="806" y2="259.5" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="791" y1="266" x2="806" y2="246.5" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="791" y1="266" x2="806" y2="259.5" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="806" y1="246.5" x2="821" y2="253" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<line x1="806" y1="259.5" x2="821" y2="253" stroke="#0F766E" stroke-width="1.2" opacity="0.5"/>
+<circle cx="791" cy="240" r="3.1" fill="#E8F8F4" stroke="#0F766E" stroke-width="1.6"/>
+<circle cx="791" cy="253" r="3.1" fill="#E8F8F4" stroke="#0F766E" stroke-width="1.6"/>
+<circle cx="791" cy="266" r="3.1" fill="#E8F8F4" stroke="#0F766E" stroke-width="1.6"/>
+<circle cx="806" cy="246.5" r="3.1" fill="#E8F8F4" stroke="#0F766E" stroke-width="1.6"/>
+<circle cx="806" cy="259.5" r="3.1" fill="#E8F8F4" stroke="#0F766E" stroke-width="1.6"/>
+<circle cx="821" cy="253" r="3.1" fill="#E8F8F4" stroke="#0F766E" stroke-width="1.6"/>
+<text x="844" y="249" font-size="14.5" fill="#0F1C30" font-weight="700" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Open-weight LLM</text>
+<text x="844" y="267" font-size="11.5" fill="#5B6A80" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">4-bit base  +  LoRA adapters</text>
+<rect x="1104" y="240" width="54" height="26" rx="13" fill="#FFFFFF" stroke="#B5E3DA" stroke-width="1"/>
+<text x="1131" y="257" font-size="10" fill="#0F766E" font-weight="700" text-anchor="middle" letter-spacing="1" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">PEFT</text>
+<line x1="973" y1="282" x2="973" y2="302" stroke="#B45309" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M967 298 L973 306 L979 298" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="772" y="308" width="402" height="68" rx="14" fill="#FFF5E1" stroke="#F0CF8E" stroke-width="1"/>
+<text x="788" y="329" font-size="9.5" fill="#B45309" font-weight="700" letter-spacing="1.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">PREDICTED PRICE</text>
+<text x="788" y="361" font-size="32" fill="#B45309" font-weight="700" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace">$ ???.??</text>
+<text x="1158" y="329" font-size="9.5" fill="#5B6A80" font-weight="700" text-anchor="end" letter-spacing="1.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">USD</text>
+<path d="M1074 356 L1088 351 L1102 354 L1116 346 L1130 349 L1140 342 L1148 344" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1148" cy="344" r="3" fill="#B45309"/>
+</svg>

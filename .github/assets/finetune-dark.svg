@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="368" viewBox="0 0 1280 368" role="img" aria-labelledby="title desc">
+<title id="title">Inside the fine-tuning step — frozen base model, LoRA adapters, price-aware output</title>
+<desc id="desc">Diagram of parameter-efficient fine-tuning: an open-weight LLM with frozen weights, small trainable LoRA adapters and the LoRA formula W' = W + BA, producing a price-aware model. QLoRA uses a 4-bit quantized base model.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A1120"/><stop offset="0.55" stop-color="#0D1A2E"/><stop offset="1" stop-color="#0B1424"/></linearGradient><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="68"/></filter><filter id="shadow" x="-25%" y="-25%" width="150%" height="165%"><feDropShadow dx="0" dy="16" stdDeviation="22" flood-color="#000000" flood-opacity="0.38"/></filter><clipPath id="clip"><rect width="1280" height="368" rx="28"/></clipPath><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#7AA2FF" stroke-width="1" stroke-opacity="0.12"/></pattern></defs>
+<rect width="1280" height="368" rx="28" fill="url(#bg)"/><g clip-path="url(#clip)"><circle cx="180" cy="380" r="190" fill="#2DD4BF" opacity="0.16" filter="url(#glow)"/><circle cx="1110" cy="10" r="200" fill="#F59E0B" opacity="0.10" filter="url(#glow)"/><rect width="1280" height="368" fill="url(#grid)"/></g><rect x="0.75" y="0.75" width="1278.5" height="366.5" rx="28" fill="none" stroke="#22324F" stroke-width="1.5"/>
+<text x="64" y="48" font-size="11" fill="#5EEAD4" font-weight="700" letter-spacing="1.8" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">THE CORE STEP</text>
+<text x="64" y="86" font-size="28" fill="#F4F7FC" font-weight="700" letter-spacing="-0.3" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Fine-tune less. Learn the price signal.</text>
+<text x="1216" y="86" font-size="13" fill="#9AABC6" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Parameter-efficient fine-tuning (PEFT)</text>
+<rect x="64" y="116" width="330" height="182" rx="20" fill="#101C32" stroke="#1B2A44" stroke-width="1.2"/>
+<text x="88" y="148" font-size="10.5" fill="#5EEAD4" font-weight="700" letter-spacing="1.4" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">BASE MODEL</text>
+<g transform="translate(349 133) scale(0.8750)" fill="none" stroke="#5EEAD4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+<text x="88" y="186" font-size="21" fill="#F4F7FC" font-weight="700" letter-spacing="-0.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Frozen base weights</text>
+<text x="88" y="212" font-size="12.5" fill="#9AABC6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">An open-weight LLM keeps its</text>
+<text x="88" y="230" font-size="12.5" fill="#9AABC6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">pretrained knowledge &#8212; untouched.</text>
+<rect x="88" y="249" width="74" height="27" rx="13.5" fill="#0D292C" stroke="#1D4A4D" stroke-width="1"/>
+<text x="125" y="266.5" font-size="9.5" fill="#5EEAD4" font-weight="700" text-anchor="middle" letter-spacing="1" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">FROZEN</text>
+<rect x="170" y="249" width="124" height="27" rx="13.5" fill="#0D292C" stroke="#1D4A4D" stroke-width="1"/>
+<text x="232" y="266.5" font-size="9.5" fill="#5EEAD4" font-weight="700" text-anchor="middle" letter-spacing="0.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">4-bit base (QLoRA)</text>
+<rect x="438" y="116" width="372" height="182" rx="20" fill="#211A10" stroke="#F6B44C" stroke-width="1.5"/>
+<text x="462" y="148" font-size="10.5" fill="#F6B44C" font-weight="700" letter-spacing="1.4" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">ADAPTERS</text>
+<text x="786" y="148" font-size="11.5" fill="#F6B44C" font-weight="700" text-anchor="end" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace">r &#8810; d</text>
+<text x="462" y="186" font-size="21" fill="#F4F7FC" font-weight="700" letter-spacing="-0.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">LoRA adapters</text>
+<text x="462" y="212" font-size="12.5" fill="#9AABC6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Small trainable low-rank updates</text>
+<text x="462" y="230" font-size="12.5" fill="#9AABC6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">learn the pricing signal.</text>
+<rect x="462" y="248" width="206" height="32" rx="9" fill="#0E1729" stroke="#1B2A44" stroke-width="1"/>
+<text x="476" y="269" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="13.5" font-weight="700" fill="#F4F7FC">W' = W + <tspan fill="#F6B44C">BA</tspan></text>
+<rect x="680" y="251" width="106" height="26" rx="13" fill="#F6B44C"/>
+<text x="733" y="268" font-size="9.5" fill="#1A1206" font-weight="800" text-anchor="middle" letter-spacing="0.9" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">TRAINABLE</text>
+<rect x="854" y="116" width="362" height="182" rx="20" fill="#101C32" stroke="#1B2A44" stroke-width="1.2"/>
+<text x="878" y="148" font-size="10.5" fill="#5EEAD4" font-weight="700" letter-spacing="1.4" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">OUTPUT</text>
+<g transform="translate(1171 133) scale(0.8750)" fill="none" stroke="#5EEAD4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="#5EEAD4" stroke="none"/></g>
+<text x="878" y="186" font-size="21" fill="#F4F7FC" font-weight="700" letter-spacing="-0.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">Price-aware model</text>
+<text x="878" y="212" font-size="12.5" fill="#9AABC6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">A fine-tuned model turns product</text>
+<text x="878" y="230" font-size="12.5" fill="#9AABC6" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">descriptions into price estimates.</text>
+<rect x="878" y="248" width="314" height="32" rx="9" fill="#211A10" stroke="#4B3A20" stroke-width="1"/>
+<text x="892" y="268.5" font-size="9.5" fill="#F6B44C" font-weight="700" letter-spacing="1.15" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">PREDICTED PRICE</text>
+<text x="1178" y="270" font-size="19" fill="#F6B44C" font-weight="700" text-anchor="end" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace">$ ???.??</text>
+<line x1="403" y1="207.0" x2="420.0" y2="207.0" stroke="#6E86AA" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M414.0 201.0 L421.0 207.0 L414.0 213.0" fill="none" stroke="#6E86AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="819" y1="207.0" x2="836.0" y2="207.0" stroke="#6E86AA" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M830.0 201.0 L837.0 207.0 L830.0 213.0" fill="none" stroke="#6E86AA" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="640" y="336" font-size="12.5" fill="#9AABC6" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">LoRA trains small low-rank adapters on a frozen base  &#183;  QLoRA does it on a 4-bit quantized base</text>
+</svg>

@@ -16,7 +16,7 @@
   <a href="https://pytorch.org"><img src="https://img.shields.io/badge/PYTORCH-EE4C2C?style=flat-square&logo=pytorch&logoColor=white&labelColor=0A1120" alt="PyTorch"></a>
   <a href="https://huggingface.co"><img src="https://img.shields.io/badge/HUGGING%20FACE-Transformers%20%C2%B7%20PEFT%20%C2%B7%20TRL-FFD21E?style=flat-square&logo=huggingface&logoColor=black&labelColor=0A1120" alt="Hugging Face: Transformers, PEFT, TRL"></a>
   <img src="https://img.shields.io/badge/FINE--TUNING-LoRA%20%2F%20QLoRA-0D9488?style=flat-square&labelColor=0A1120" alt="Fine-tuning: LoRA / QLoRA">
-  <a href="https://huggingface.co/datasets/MightyOctopus/amazon-pricer-dataset"><img src="https://img.shields.io/badge/DATASET-Amazon%20Pricing%20%C2%B7%20246K%20records-4F46E5?style=flat-square&logo=huggingface&logoColor=white&labelColor=0A1120" alt="Dataset: Amazon Product Pricing, 246K records"></a>
+  <a href="https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023"><img src="https://img.shields.io/badge/DATASET-Amazon%20Reviews%202023%20%C2%B7%20Electronics-4F46E5?style=flat-square&logo=huggingface&logoColor=white&labelColor=0A1120" alt="Dataset: Amazon Reviews 2023, raw_meta_Electronics"></a>
 </div>
 
 ---
@@ -63,23 +63,28 @@ The primary objective is to understand how to adapt existing open-weight models 
 
 ## Dataset
 
-**Amazon Product Pricing Dataset** — [MightyOctopus/amazon-pricer-dataset](https://huggingface.co/datasets/MightyOctopus/amazon-pricer-dataset)
+**Amazon Reviews 2023 — Electronics Metadata** — [McAuley-Lab/Amazon-Reviews-2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) (`raw_meta_Electronics`, `split="full"`)
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/dataset-dark.svg">
-    <img src=".github/assets/dataset-light.svg" width="100%" alt="Dataset at a glance: 246,000 records, 230K train and 16K test, two fields (text and price), price range $0.51 to $999.49 USD, mean price $177.40 USD in the initial train-split EDA.">
-  </picture>
-</div>
-
-The dataset pairs product descriptions with their prices:
+The dataset contains ~1.6M product records with structured metadata for building pricing features and prompts:
 
 | Field | Type | Description |
 |---|---|---|
-| `text` | string | Product description and associated textual information |
-| `price` | float | Product price in USD |
+| `title` | string | Product name / title |
+| `description` | list of strings | Detailed paragraph descriptions |
+| `features` | list of strings | Bullet-point feature highlights and specs |
+| `details` | dict / string | Structured specification table (brand, model, dimensions, etc.) |
+| `categories` | list of strings | Breadcrumb category hierarchy |
+| `main_category` | string | Primary top-level category |
+| `store` | string | Brand or storefront name |
+| `price` | float / string | Product price in USD (target; may be null/missing) |
+| `average_rating` | float | Average customer rating |
+| `rating_number` | int | Total number of ratings |
+| `parent_asin` | string | Standardized parent product identifier |
+| `images` | list of dicts | Product image metadata/URLs |
+| `videos` | list of dicts | Embedded product video metadata |
+| `bought_together` | string / list | Frequently bought together item links |
 
-The data is investigated, cleaned, and transformed into suitable training formats for each model architecture. Initial exploration is documented in [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), covering dataset shape, sample records, price distribution, price statistics, and text-length distribution.
+The data is investigated, cleaned, and transformed into suitable training formats for each model architecture. Initial exploration is documented in [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), and preprocessing is in [`notebooks/02_data_preprocessing.ipynb`](notebooks/02_data_preprocessing.ipynb).
 
 ---
 
@@ -208,7 +213,8 @@ price-scribe/
 │   └── assets/                      # Light/dark SVG graphics used in this README
 │
 ├── notebooks/
-│   └── 01_eda.ipynb                 # Initial EDA: dataset inspection and price stats
+│   ├── 01_eda.ipynb                 # Initial EDA: dataset inspection and stats
+│   └── 02_data_preprocessing.ipynb  # Data cleaning and preprocessing
 │
 ├── data/                            # Planned: dataset notes and local data setup
 ├── src/                             # Planned: reusable training and evaluation code

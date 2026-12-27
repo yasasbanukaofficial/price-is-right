@@ -1,5 +1,5 @@
 [project]
-name = "personal-learning"
+name = "price-prediction"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-personal-learning = "personal_learning:main"
+price-prediction = "price_prediction:main"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

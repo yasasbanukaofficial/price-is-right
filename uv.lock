@@ -734,7 +734,7 @@ wheels = [
 ]
 
 [[package]]
-name = "personal-learning"
+name = "price-prediction"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

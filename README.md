@@ -1,8 +1,5 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-    <img src=".github/assets/hero-light.svg" width="100%" alt="PriceScribe — LLM-based product price prediction. From product descriptions to estimated prices using classical ML, PyTorch neural networks, and LoRA or QLoRA fine-tuned open-weight LLMs.">
-  </picture>
+  <img src=".github/assets/hero-light.svg" width="100%" alt="PriceScribe — LLM-based product price prediction. From product descriptions to estimated prices using classical ML, PyTorch neural networks, and LoRA or QLoRA fine-tuned open-weight LLMs.">
 </div>
 
 <p align="center">
@@ -91,10 +88,7 @@ The data is investigated, cleaned, and transformed into suitable training format
 ## Planned Approach
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/roadmap-dark.svg">
-    <img src=".github/assets/roadmap-light.svg" width="100%" alt="Planned approach: stage 01 data preparation, stage 02 classical ML, stage 03 neural network, stage 04 LLM fine-tuning with LoRA and QLoRA, evaluated with MAE, RMSE, R², latency, memory and model size.">
-  </picture>
+  <img src=".github/assets/roadmap-light.svg" width="100%" alt="Planned approach: stage 01 data preparation, stage 02 classical ML, stage 03 neural network, stage 04 LLM fine-tuning with LoRA and QLoRA, evaluated with MAE, RMSE, R², latency, memory and model size.">
 </div>
 
 Four modeling stages, one consistent evaluation harness.
@@ -133,10 +127,7 @@ Every approach is evaluated on consistent test data using the metrics in [Evalua
 ## Parameter-Efficient Fine-Tuning
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/finetune-dark.svg">
-    <img src=".github/assets/finetune-light.svg" width="100%" alt="Inside the fine-tuning step: a frozen open-weight LLM stays untouched, small trainable LoRA adapters learn the pricing signal using W' = W + BA, and the result is a price-aware model that turns descriptions into price estimates. QLoRA uses a 4-bit quantized base.">
-  </picture>
+  <img src=".github/assets/finetune-light.svg" width="100%" alt="Inside the fine-tuning step: a frozen open-weight LLM stays untouched, small trainable LoRA adapters learn the pricing signal using W' = W + BA, and the result is a price-aware model that turns descriptions into price estimates. QLoRA uses a 4-bit quantized base.">
 </div>
 
 Fine-tuning is the heart of this project. Rather than updating every weight in a large model, parameter-efficient fine-tuning keeps the pretrained base frozen and trains a small set of adapter parameters:
@@ -229,19 +220,27 @@ The repository will evolve as new experiments and model implementations are intr
 
 ## Getting Started
 
-Install the packages used by the initial EDA notebook:
+1. **Install the packages** used by the initial EDA notebook:
 
-```bash
-pip install datasets pandas numpy matplotlib seaborn
-```
+   ```bash
+   pip install datasets pandas numpy matplotlib seaborn
+   ```
 
-Then open [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) in VS Code, Jupyter, or Google Colab.
+2. **Open a notebook** in VS Code, Jupyter, or Google Colab:
+   - [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb)
+   - [`notebooks/02_data_preprocessing.ipynb`](notebooks/02_data_preprocessing.ipynb)
+
+3. **Restart the kernel after installing packages.** If you install or upgrade packages with terminal-based commands like `pip` or `uv` (or via `!pip`/`%pip` in a cell), restart the notebook kernel so the new packages are picked up. This is especially important on Google Colab.
+
+4. **Google Colab: upload the `src/` directory.** When running on Colab, upload the `src/` directory (alongside the notebook) so imports from `src` resolve correctly.
 
 The planned modeling stack adds:
 
 ```bash
 pip install scikit-learn torch transformers peft trl
 ```
+
+After installing these, restart the kernel again before running the modeling notebooks.
 
 ---
 
@@ -267,8 +266,5 @@ The final results will document model selection decisions, training configuratio
 ---
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/footer-dark.svg">
-    <img src=".github/assets/footer-light.svg" width="100%" alt="PriceScribe — built as a hands-on exploration of machine learning, deep learning, and practical LLM engineering.">
-  </picture>
+  <img src=".github/assets/footer-light.svg" width="100%" alt="PriceScribe — built as a hands-on exploration of machine learning, deep learning, and practical LLM engineering.">
 </div>

@@ -1,0 +1,74 @@
+{
+  "total_rows": 1610012,
+  "valid_price_rows": 526449,
+  "null_prices": 1083563,
+  "zero_prices": 10,
+  "negative_prices": 0,
+  "duplicate_titles": 58662,
+  "null_text": 0,
+  "empty_text": 29,
+  "price_stats": {
+    "min": 0.0,
+    "max": 44630.0,
+    "mean": 96.46,
+    "median": 22.9,
+    "std": 319.17,
+    "p25": 11.99,
+    "p75": 60.0,
+    "p95": 399.95,
+    "p99": 1291.0,
+    "iqr": 48.01,
+    "outlier_low": 0.0,
+    "outlier_high": 132.01,
+    "outlier_count": 74822,
+    "outlier_pct": 14.21
+  },
+  "highest_item": {
+    "title": "Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz 2048GB 24x 1.6TB SSD H330 (Renewed)",
+    "price": 44630.0
+  },
+  "lowest_item": {
+    "title": "Mechanical Keyboards: Buying Your First Keyboard",
+    "price": 0.0
+  },
+  "text_length_stats": {
+    "min": 0,
+    "max": 203558,
+    "mean": 1044.8,
+    "median": 795.0
+  },
+  "price_by_length_bin": [
+    {
+      "length_bin": "(1062.0, 1694.0]",
+      "count": 131576,
+      "mean": 88.4,
+      "median": 21.99,
+      "min": 0.0,
+      "max": 26888.0
+    },
+    {
+      "length_bin": "(1694.0, 100251.0]",
+      "count": 131591,
+      "mean": 130.28,
+      "median": 27.95,
+      "min": 0.0,
+      "max": 14999.0
+    },
+    {
+      "length_bin": "(3.999, 579.0]",
+      "count": 131844,
+      "mean": 85.29,
+      "median": 22.0,
+      "min": 0.0,
+      "max": 30999.0
+    },
+    {
+      "length_bin": "(579.0, 1062.0]",
+      "count": 131438,
+      "mean": 81.86,
+      "median": 19.95,
+      "min": 0.0,
+      "max": 44630.0
+    }
+  ]
+}

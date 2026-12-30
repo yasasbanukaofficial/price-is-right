@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PriceScribe: EDA Report</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#6366f1; --teal:#14b8a6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1120px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    header { margin-bottom:2rem; border-bottom:1px solid var(--border); padding-bottom:1rem; }
+    h1 { margin:0 0 .35rem; font-size:1.85rem; }
+    .badge { display:inline-block; background:rgba(99,102,241,.18); color:#a5b4fc; border:1px solid rgba(99,102,241,.4); padding:.2rem .6rem; border-radius:999px; font-size:.78rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin:1.5rem 0; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem 1.15rem; }
+    .kpi .label { color:var(--muted); font-size:.82rem; }
+    .kpi .value { font-size:1.5rem; font-weight:700; margin-top:.2rem; color:#f9fafb; }
+    .kpi .sub { font-size:.78rem; color:var(--teal); margin-top:.15rem; }
+    h2 { margin:2.2rem 0 .9rem; font-size:1.25rem; border-left:3px solid var(--accent); padding-left:.65rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
+    .card img { width:100%; height:auto; border-radius:8px; display:block; background:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    .muted { color:var(--muted); font-size:.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">Full Dataset: raw_meta_Electronics (1,610,012 records)</span>
+      <h1>PriceScribe: Exploratory Data Analysis</h1>
+      <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) | Automated CI/CD Report</p>
+    </header>
+
+    <section class="grid">
+      <div class="kpi"><div class="label">Total Records</div><div class="value">1,610,012</div><div class="sub">526,449 valid prices</div></div>
+      <div class="kpi"><div class="label">Mean Price</div><div class="value">$96.46</div><div class="sub">Median: $22.90</div></div>
+      <div class="kpi"><div class="label">Highest Price</div><div class="value">$44,630.00</div><div class="sub">Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz</div></div>
+      <div class="kpi"><div class="label">Lowest Price</div><div class="value">$0.00</div><div class="sub">Mechanical Keyboards: Buying Your First Keyboard</div></div>
+      <div class="kpi"><div class="label">Outliers (IQR)</div><div class="value">74,822</div><div class="sub">14.21% (&gt; $132.01)</div></div>
+      <div class="kpi"><div class="label">Median Text Length</div><div class="value">795</div><div class="sub">chars (mean 1,044.8)</div></div>
+    </section>
+
+    <h2>Data Quality Summary</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Check</th><th>Count</th></tr></thead>
+        <tbody>
+          <tr><td>Null / N/A prices</td><td>1,083,563</td></tr>
+          <tr><td>Zero prices ($0.00)</td><td>10</td></tr>
+          <tr><td>Negative prices</td><td>0</td></tr>
+          <tr><td>Duplicate titles</td><td>58,662</td></tr>
+          <tr><td>Null text records</td><td>0</td></tr>
+          <tr><td>Empty text records (0 chars)</td><td>29</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Price Range by Text Length Quartile</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Text Length Range (chars)</th><th>Count</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th></tr></thead>
+        <tbody><tr><td>(1062.0, 1694.0]</td><td>131,576</td><td>$88.40</td><td>$21.99</td><td>$0.00</td><td>$26,888.00</td></tr>
+<tr><td>(1694.0, 100251.0]</td><td>131,591</td><td>$130.28</td><td>$27.95</td><td>$0.00</td><td>$14,999.00</td></tr>
+<tr><td>(3.999, 579.0]</td><td>131,844</td><td>$85.29</td><td>$22.00</td><td>$0.00</td><td>$30,999.00</td></tr>
+<tr><td>(579.0, 1062.0]</td><td>131,438</td><td>$81.86</td><td>$19.95</td><td>$0.00</td><td>$44,630.00</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>Visualizations</h2>
+    <div class="card"><img src="figures/price_distribution.png" alt="price_distribution.png" loading="lazy"></div>
+<div class="card"><img src="figures/price_outliers_boxplot.png" alt="price_outliers_boxplot.png" loading="lazy"></div>
+<div class="card"><img src="figures/price_vs_text_length.png" alt="price_vs_text_length.png" loading="lazy"></div>
+<div class="card"><img src="figures/data_quality_summary.png" alt="data_quality_summary.png" loading="lazy"></div>
+  </div>
+</body>
+</html>

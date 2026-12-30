@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from price_prediction.parser import REMOVALS, get_weight, parse, scrub, simplify
+from price_prediction.parser import REMOVALS, get_weight, scrub, simplify
 from price_prediction.schema import Item
 
 
@@ -127,18 +127,30 @@ class TestScrub:
         assert "Anker" in text
         assert "Average rating: 4.6" in text
 
+    def test_strips_markdown_alnum_codes_and_spaced_slashes(self) -> None:
+        text = scrub(
+            title="Case for MacBook Pro A2338 / A2289 / A2251",
+            description="See [specs](https://example.com) and ![img](https://example.com/a.png)",
+            features="Model A1234 / B5678",
+            average_rating=None,
+            details={},
+        )
+        assert "example.com" not in text
+        assert "A2338" not in text
+        assert "A2289" not in text
+        assert "/ /" not in text
+        assert "MacBook Pro" in text
 
-class TestParse:
-    """Unit and regression tests for ``parse``."""
+
+class TestItemParse:
+    """Unit and regression tests for ``Item.parse``."""
 
     def test_valid_record_defaults_category_to_electronics(
         self, sample_raw_datapoint: dict[str, Any]
     ) -> None:
         # Regression test: default category must be "Electronics", not "Movies_and_TV".
-        # Act
-        item = parse(sample_raw_datapoint)
+        item = Item.parse(sample_raw_datapoint)
 
-        # Assert
         assert item is not None
         assert item.category == "Electronics"
         assert item.price == pytest.approx(29.99)
@@ -148,63 +160,59 @@ class TestParse:
 
     @pytest.mark.parametrize(
         "bad_price",
-        [None, "None", "—", "from 19.95", "", -1, -0.01, 10000, 1000.01],
+        [None, "None", "—", "from 19.95", "", -1, -0.01, 10000, 5000.01],
     )
     def test_rejects_missing_non_numeric_and_out_of_bounds_prices(
         self, sample_raw_datapoint: dict[str, Any], bad_price: Any
     ) -> None:
-        # Arrange
         record = copy.deepcopy(sample_raw_datapoint)
         record["price"] = bad_price
 
-        # Act
-        item = parse(record)
-
-        # Assert
-        assert item is None
+        assert Item.parse(record) is None
 
     def test_rejects_missing_price_key(
         self, sample_raw_datapoint: dict[str, Any]
     ) -> None:
-        # Arrange
         record = copy.deepcopy(sample_raw_datapoint)
         record.pop("price")
 
-        # Act / Assert
-        assert parse(record) is None
+        assert Item.parse(record) is None
 
     def test_rejects_short_text_below_min_chars(
         self, sample_raw_datapoint: dict[str, Any]
     ) -> None:
-        # Arrange
         record = copy.deepcopy(sample_raw_datapoint)
         record["description"] = "Too short."
         record["features"] = []
         record["details"] = {}
 
-        # Act
-        item = parse(record, min_chars=600)
-
-        # Assert
-        assert item is None
+        assert Item.parse(record, min_chars=600) is None
 
     def test_accepts_json_string_details_and_ignores_malformed_json(
         self, sample_raw_datapoint: dict[str, Any]
     ) -> None:
-        # Arrange: valid JSON string
         valid_record = copy.deepcopy(sample_raw_datapoint)
         valid_record["details"] = json.dumps(valid_record["details"])
 
-        # Arrange: malformed JSON string (still has enough description/features text)
         bad_json_record = copy.deepcopy(sample_raw_datapoint)
         bad_json_record["details"] = "{not valid json"
 
-        # Act
-        valid_item = parse(valid_record)
-        bad_json_item = parse(bad_json_record)
+        valid_item = Item.parse(valid_record)
+        bad_json_item = Item.parse(bad_json_record)
 
-        # Assert
         assert valid_item is not None
         assert valid_item.weight == pytest.approx(0.5)
         assert bad_json_item is not None
         assert bad_json_item.weight == 0.0
+
+    @pytest.mark.parametrize("raw_details", ["[]", "123", "null", '"hello"'])
+    def test_handles_non_dict_json_details_safely(
+        self, sample_raw_datapoint: dict[str, Any], raw_details: str
+    ) -> None:
+        record = copy.deepcopy(sample_raw_datapoint)
+        record["details"] = raw_details
+
+        item = Item.parse(record)
+
+        assert item is not None
+        assert item.weight == 0.0

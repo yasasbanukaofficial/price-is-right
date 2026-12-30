@@ -14,11 +14,12 @@ Lightweight workflow for AI-assisted development on **The Price Is Right** (`pri
 | **ML Engineer** | [ml-engineer.md](ml-engineer.md) | Classical ML baselines and PyTorch neural networks | Prepared splits, target metrics | Trained/evaluable model code, logged experiment results |
 | **LLM Engineer** | [llm-engineer.md](llm-engineer.md) | Pretrained LLM baselines, prompts, LoRA/QLoRA | Prepared splits, compute budget | Fine-tuning/inference code, quantization & eval metrics |
 | **Tester** | [tester.md](tester.md) | Writing/running unit, integration, data, and edge-case tests | Changed files, expected behavior | Tests, exact commands executed, actual pass/fail output |
+| **Efficiency** | [efficiency.md](efficiency.md) | Auditing line count, complexity, and runtime/memory efficiency after every test run (pass or fail) | Diff, test results, relevant files | Concrete shorter/faster alternatives + `PASS`/`SIMPLIFY` verdict |
 | **Reviewer** | [reviewer.md](reviewer.md) | Independent review before merge | Diff, relevant context | Structured `PR Review Summary` with `file:line` findings |
 | **Documentation** | [documentation.md](documentation.md) | Updating status, decisions, setup, and experiment logs | Verified changes & results | Concise updates to `PROJECT_STATUS.md` / docs |
 
 ### Default Workflow
-`Orchestrator → Researcher → Specialist → Tester → Reviewer → Documentation → Orchestrator`
+`Orchestrator → Researcher → Specialist → Tester → Efficiency → Reviewer → Documentation → Orchestrator`
 
 - Invoke **only** the specialists relevant to the task.
 - Handoffs must state: goal, files touched, verification evidence, and open risks/blockers.

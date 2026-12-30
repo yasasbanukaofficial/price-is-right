@@ -94,7 +94,7 @@ loss.backward()
 - **J.** Use Git branches for isolated features.
 - **K.** Never expose API keys or credentials.
 - **L.** Preserve reproducibility through dependency and configuration management.
-- **M.** **Never touch `main`.** Always create feature branches from `dev` and open pull requests targeting `dev`.
+- **M.** **Branch hierarchy (`main` > `prod` > `dev`).** Never touch or merge into `main` or `prod`. Always create feature branches from `dev`; merging into `dev` is allowed.
 - **N.** **Flag large/stacked PRs.** If a PR has more than 30 changed files, inform the user immediately before proceeding (avoid stacking PRs on top of previous unmerged PRs).
 
 ---

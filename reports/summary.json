@@ -1,6 +1,8 @@
 {
   "total_rows": 1610012,
   "valid_price_rows": 526449,
+  "viz_price_cap": 5000,
+  "above_cap_count": 210,
   "null_prices": 1083563,
   "zero_prices": 10,
   "negative_prices": 0,
@@ -10,52 +12,53 @@
   "price_stats": {
     "count": 526449,
     "min": 0.0,
-    "max": 44630.0,
-    "mean": 96.46,
-    "median": 22.9,
-    "std": 319.17,
     "p25": 11.99,
+    "median": 22.9,
+    "mean": 96.46,
     "p75": 60.0,
     "p95": 399.95,
     "p99": 1291.0,
+    "max": 44630.0,
+    "std": 319.17,
     "iqr": 48.01,
     "outlier_low": 0.0,
     "outlier_high": 132.01,
     "outlier_count": 74822,
-    "outlier_pct": 14.21,
-    "highest_item": {
-      "title": "Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz 2048GB 24x 1.6TB SSD H330 (Renewed)",
-      "price": 44630.0
-    },
-    "lowest_item": {
-      "title": "Mechanical Keyboards: Buying Your First Keyboard",
-      "price": 0.0
-    }
+    "outlier_pct": 14.21
+  },
+  "capped_5k_stats": {
+    "count": 526239,
+    "min": 0.0,
+    "p25": 11.99,
+    "median": 22.9,
+    "mean": 93.09,
+    "p75": 59.99,
+    "p95": 399.0,
+    "p99": 1249.95,
+    "max": 5000.0,
+    "std": 253.05,
+    "iqr": 48.0,
+    "outlier_low": 0.0,
+    "outlier_high": 131.99,
+    "outlier_count": 74658,
+    "outlier_pct": 14.19
   },
   "focused_1k_stats": {
     "count": 518959,
     "min": 0.0,
-    "max": 1000.0,
-    "mean": 69.7,
-    "median": 21.99,
-    "std": 131.93,
     "p25": 11.99,
+    "median": 21.99,
+    "mean": 69.7,
     "p75": 59.0,
     "p95": 316.99,
     "p99": 744.73,
+    "max": 1000.0,
+    "std": 131.93,
     "iqr": 47.01,
     "outlier_low": 0.0,
     "outlier_high": 129.51,
     "outlier_count": 69727,
-    "outlier_pct": 13.44,
-    "highest_item": {
-      "title": "Apple iMac 27in Retina 5K display Intel Core i5 3.5GHz All in One Desktop MF886LL/A - (Renewed)",
-      "price": 1000.0
-    },
-    "lowest_item": {
-      "title": "Mechanical Keyboards: Buying Your First Keyboard",
-      "price": 0.0
-    }
+    "outlier_pct": 13.44
   },
   "highest_item": {
     "title": "Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz 2048GB 24x 1.6TB SSD H330 (Renewed)",
@@ -66,43 +69,43 @@
     "price": 0.0
   },
   "text_length_stats": {
-    "min": 6,
+    "min": 21,
     "max": 4000,
-    "mean": 1223.5,
-    "median": 1064.0
+    "mean": 1520.0,
+    "median": 1364.0
   },
   "price_by_length_bin": [
     {
-      "length_bin": "6 to 581 chars",
-      "count": 131533,
-      "mean": 85.28,
-      "median": 22.0,
+      "length_bin": "21 to 867 chars",
+      "count": 131327,
+      "mean": 64.62,
+      "median": 19.99,
       "min": 0.0,
-      "max": 30999.0
+      "max": 4999.99
     },
     {
-      "length_bin": "581 to 1,064 chars",
-      "count": 131502,
-      "mean": 81.86,
-      "median": 19.95,
+      "length_bin": "867 to 1,364 chars",
+      "count": 131779,
+      "mean": 70.9,
+      "median": 18.99,
       "min": 0.0,
-      "max": 44630.0
+      "max": 5000.0
     },
     {
-      "length_bin": "1,064 to 1,696 chars",
-      "count": 131646,
-      "mean": 88.43,
+      "length_bin": "1,364 to 2,019 chars",
+      "count": 131557,
+      "mean": 86.37,
       "median": 21.99,
       "min": 0.0,
-      "max": 26888.0
+      "max": 4999.99
     },
     {
-      "length_bin": "1,696 to 4,000 chars",
-      "count": 131768,
-      "mean": 130.21,
-      "median": 27.95,
+      "length_bin": "2,019 to 4,000 chars",
+      "count": 131576,
+      "mean": 150.46,
+      "median": 30.12,
       "min": 0.0,
-      "max": 14999.0
+      "max": 4999.0
     }
   ]
 }

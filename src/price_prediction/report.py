@@ -6,10 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
-from price_prediction.eda import compute_eda_summary, generate_eda_plots
-
 
 def render_html(summary: dict[str, Any], figures: list[str], source_label: str) -> str:
     """Render a self-contained modern HTML dashboard for the EDA summary and figures."""
@@ -119,6 +115,10 @@ def main() -> None:
         figures = sorted(p.name for p in fig_dir.glob("*.png")) if fig_dir.exists() else []
         source_label = "Full Dataset: raw_meta_Electronics (full)"
     elif args.input and args.input.exists():
+        import pandas as pd
+
+        from price_prediction.eda import compute_eda_summary, generate_eda_plots
+
         df = pd.read_parquet(args.input) if args.input.suffix == ".parquet" else pd.read_csv(args.input)
         summary = compute_eda_summary(df)
         figures = generate_eda_plots(df, args.out_dir / "figures")

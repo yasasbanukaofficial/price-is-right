@@ -1,4 +1,4 @@
-"""Build a modern static HTML EDA report (``reports/index.html``)."""
+"""Build a modern static HTML EDA report (``reports/index.html``) from real dataset outputs."""
 
 import argparse
 import html
@@ -6,26 +6,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from price_prediction.eda import compute_eda_summary, generate_eda_plots
-
-
-def _synthetic_sample_df(n: int = 1200, seed: int = 42) -> pd.DataFrame:
-    """Create a deterministic smoke-test dataframe for CI when the 5.25 GB raw dataset is absent."""
-    rng = np.random.default_rng(seed)
-    lengths = rng.integers(600, 3800, size=n)
-    base_prices = np.exp(rng.normal(3.6, 0.95, size=n)) + 0.015 * lengths
-    prices = np.round(np.clip(base_prices, 0, 1000), 2).astype(object)
-    # Inject realistic quality anomalies so every chart/metric is exercised.
-    prices[rng.choice(n, size=max(1, n // 20), replace=False)] = "None"
-    prices[rng.choice(n, size=max(1, n // 60), replace=False)] = 0.0
-    titles = [f"Sample Electronics Item {i}" for i in range(n)]
-    titles[0] = titles[1]  # duplicate title
-    texts = ["x" * int(l) for l in lengths]
-    texts[2] = ""  # empty text
-    return pd.DataFrame({"title": titles, "price": prices, "full": texts})
 
 
 def render_html(summary: dict[str, Any], figures: list[str], source_label: str) -> str:
@@ -52,7 +35,7 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PriceScribe — EDA Report</title>
+  <title>PriceScribe: EDA Report</title>
   <style>
     :root {{ --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#6366f1; --teal:#14b8a6; }}
     * {{ box-sizing:border-box; }}
@@ -79,8 +62,8 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
   <div class="wrap">
     <header>
       <span class="badge">{html.escape(source_label)}</span>
-      <h1>PriceScribe — Exploratory Data Analysis</h1>
-      <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) · Automated CI/CD Report</p>
+      <h1>PriceScribe: Exploratory Data Analysis</h1>
+      <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) | Automated CI/CD Report</p>
     </header>
 
     <section class="grid">
@@ -124,23 +107,28 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate reports/index.html EDA report.")
-    parser.add_argument("--input", type=Path, default=None, help="Optional CSV/Parquet file with title, price, full.")
+    parser = argparse.ArgumentParser(description="Generate reports/index.html from real dataset or saved summary.json.")
+    parser.add_argument("--input", type=Path, default=None, help="CSV/Parquet file with title, price, full.")
+    parser.add_argument("--summary", type=Path, default=None, help="Precomputed real summary.json to re-render HTML.")
     parser.add_argument("--out-dir", type=Path, default=Path("reports"), help="Output directory for index.html and figures/.")
-    parser.add_argument("--sample", action="store_true", help="Use deterministic synthetic sample for CI smoke build.")
     args = parser.parse_args()
 
-    if args.input and args.input.exists():
+    if args.summary and args.summary.exists():
+        summary = json.loads(args.summary.read_text(encoding="utf-8"))
+        fig_dir = args.out_dir / "figures"
+        figures = sorted(p.name for p in fig_dir.glob("*.png")) if fig_dir.exists() else []
+        source_label = "Full Dataset: raw_meta_Electronics (full)"
+    elif args.input and args.input.exists():
         df = pd.read_parquet(args.input) if args.input.suffix == ".parquet" else pd.read_csv(args.input)
+        summary = compute_eda_summary(df)
+        figures = generate_eda_plots(df, args.out_dir / "figures")
         source_label = f"Dataset: {args.input.name}"
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     else:
-        df = _synthetic_sample_df()
-        source_label = "CI Smoke Sample (run with --input for full dataset)"
+        raise SystemExit("Provide --input <file> or --summary <summary.json>. Synthetic/fake data is disabled.")
 
-    summary = compute_eda_summary(df)
-    figures = generate_eda_plots(df, args.out_dir / "figures")
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (args.out_dir / "index.html").write_text(render_html(summary, figures, source_label), encoding="utf-8")
     print(f"Generated {args.out_dir / 'index.html'} with {len(figures)} figures.")
 

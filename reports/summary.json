@@ -6,8 +6,9 @@
   "negative_prices": 0,
   "duplicate_titles": 58662,
   "null_text": 0,
-  "empty_text": 29,
+  "empty_text": 94,
   "price_stats": {
+    "count": 526449,
     "min": 0.0,
     "max": 44630.0,
     "mean": 96.46,
@@ -21,7 +22,40 @@
     "outlier_low": 0.0,
     "outlier_high": 132.01,
     "outlier_count": 74822,
-    "outlier_pct": 14.21
+    "outlier_pct": 14.21,
+    "highest_item": {
+      "title": "Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz 2048GB 24x 1.6TB SSD H330 (Renewed)",
+      "price": 44630.0
+    },
+    "lowest_item": {
+      "title": "Mechanical Keyboards: Buying Your First Keyboard",
+      "price": 0.0
+    }
+  },
+  "focused_1k_stats": {
+    "count": 518959,
+    "min": 0.0,
+    "max": 1000.0,
+    "mean": 69.7,
+    "median": 21.99,
+    "std": 131.93,
+    "p25": 11.99,
+    "p75": 59.0,
+    "p95": 316.99,
+    "p99": 744.73,
+    "iqr": 47.01,
+    "outlier_low": 0.0,
+    "outlier_high": 129.51,
+    "outlier_count": 69727,
+    "outlier_pct": 13.44,
+    "highest_item": {
+      "title": "Apple iMac 27in Retina 5K display Intel Core i5 3.5GHz All in One Desktop MF886LL/A - (Renewed)",
+      "price": 1000.0
+    },
+    "lowest_item": {
+      "title": "Mechanical Keyboards: Buying Your First Keyboard",
+      "price": 0.0
+    }
   },
   "highest_item": {
     "title": "Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz 2048GB 24x 1.6TB SSD H330 (Renewed)",
@@ -32,43 +66,43 @@
     "price": 0.0
   },
   "text_length_stats": {
-    "min": 0,
-    "max": 203558,
-    "mean": 1044.8,
-    "median": 795.0
+    "min": 6,
+    "max": 4000,
+    "mean": 1223.5,
+    "median": 1064.0
   },
   "price_by_length_bin": [
     {
-      "length_bin": "(1062.0, 1694.0]",
-      "count": 131576,
-      "mean": 88.4,
-      "median": 21.99,
-      "min": 0.0,
-      "max": 26888.0
-    },
-    {
-      "length_bin": "(1694.0, 100251.0]",
-      "count": 131591,
-      "mean": 130.28,
-      "median": 27.95,
-      "min": 0.0,
-      "max": 14999.0
-    },
-    {
-      "length_bin": "(3.999, 579.0]",
-      "count": 131844,
-      "mean": 85.29,
+      "length_bin": "6 to 581 chars",
+      "count": 131533,
+      "mean": 85.28,
       "median": 22.0,
       "min": 0.0,
       "max": 30999.0
     },
     {
-      "length_bin": "(579.0, 1062.0]",
-      "count": 131438,
+      "length_bin": "581 to 1,064 chars",
+      "count": 131502,
       "mean": 81.86,
       "median": 19.95,
       "min": 0.0,
       "max": 44630.0
+    },
+    {
+      "length_bin": "1,064 to 1,696 chars",
+      "count": 131646,
+      "mean": 88.43,
+      "median": 21.99,
+      "min": 0.0,
+      "max": 26888.0
+    },
+    {
+      "length_bin": "1,696 to 4,000 chars",
+      "count": 131768,
+      "mean": 130.21,
+      "median": 27.95,
+      "min": 0.0,
+      "max": 14999.0
     }
   ]
 }

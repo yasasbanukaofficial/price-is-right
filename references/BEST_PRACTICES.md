@@ -56,3 +56,16 @@ Living notes maintained by the **Researcher** agent before major tasks. Grounded
   - Actively check for and strip **price-hint leakage** words in product descriptions.
   - Always report **serving latency & GPU cost** alongside accuracy (e.g., T4 cold start vs warm adapter call).
 - **TRL/PEFT docs:** [huggingface/trl](https://github.com/huggingface/trl), [huggingface/peft](https://github.com/huggingface/peft).
+
+## 6. Code Minimalism & Readable EDA (Code-Inspected)
+- **Source inspected:** [`karpathy/nanoGPT/data/shakespeare/prepare.py`](https://github.com/karpathy/nanoGPT/blob/master/data/shakespeare/prepare.py) (33 lines / 28 LOC): flat, zero boilerplate, direct stdlib/NumPy calls, prints exact dataset counts.
+- **Repository style (`main` branch):** Put `parse()` as a `@classmethod` directly on `Item`, then run a clean comprehension (`items = [it for dp in tqdm(ds) if (it := Item.parse(dp, "Electronics"))]`). Avoid 50k manual batch loops when `select_columns` + price index filtering keeps memory low.
+- **Measured profiling lessons (`raw_meta_Electronics`, 5,000 priced rows):**
+  - Pre-filtering `ds["price"]` scans 1.61M rows in `~1.1s`, skipping 1.08M unpriced rows before decoding text columns.
+  - `str.split()`/`" ".join()` in `simplify()` is **~11x faster** than `str.maketrans` + regex whitespace substitution (`0.14s` vs `1.55s` per 5k rows).
+  - Guarding optional regexes (`if "[" in text:`) and avoiding backtracking lookaheads cuts `Item.parse()` wall time nearly in half.
+- **Readable Matplotlib/Seaborn charts ([Matplotlib dollar ticks](https://matplotlib.org/stable/gallery/ticks/dollar_ticks.html)):**
+  - Format USD axes with `mticker.StrMethodFormatter('${x:,.0f}')` and counts with `K`/`M` `FuncFormatter` (never leave raw `1e6` scientific notation).
+  - Cap visualization axes at **`$5,000`** (plus a **`<= $1,000`** main-market panel); avoid unclipped outlier plots that crush 99% of bars into one bin.
+  - Present notebook summaries as clean Pandas DataFrames (`text/html`), never raw `json.dumps` blobs.
+- **Efficiency gate:** After every **Tester** run (pass or fail), run the **Efficiency** agent ([`.agents/efficiency.md`](../.agents/efficiency.md)) to catch verbose code and faster/shorter stdlib/library idioms.

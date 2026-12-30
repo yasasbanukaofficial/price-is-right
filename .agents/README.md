@@ -9,6 +9,7 @@ Lightweight workflow for AI-assisted development on **The Price Is Right** (`pri
 | Agent | File | When to Use | Expected Input | Expected Output |
 |---|---|---|---|---|
 | **Orchestrator** | [orchestrator.md](orchestrator.md) | Task planning, decomposition, status tracking | User goal, `PROJECT_STATUS.md` | Scoped task plan, assignments, verified summary |
+| **Researcher** | [researcher.md](researcher.md) | Researching repos/docs before implementing a task | Task topic, open questions | Updated `references/BEST_PRACTICES.md` with cited patterns |
 | **Data Engineer** | [data-engineer.md](data-engineer.md) | Dataset loading, cleaning, parsing, splits, features | Task spec, dataset schema | Clean pipeline code/notebooks, row-count & leakage report |
 | **ML Engineer** | [ml-engineer.md](ml-engineer.md) | Classical ML baselines and PyTorch neural networks | Prepared splits, target metrics | Trained/evaluable model code, logged experiment results |
 | **LLM Engineer** | [llm-engineer.md](llm-engineer.md) | Pretrained LLM baselines, prompts, LoRA/QLoRA | Prepared splits, compute budget | Fine-tuning/inference code, quantization & eval metrics |
@@ -17,7 +18,7 @@ Lightweight workflow for AI-assisted development on **The Price Is Right** (`pri
 | **Documentation** | [documentation.md](documentation.md) | Updating status, decisions, setup, and experiment logs | Verified changes & results | Concise updates to `PROJECT_STATUS.md` / docs |
 
 ### Default Workflow
-`Orchestrator → Specialist → Tester → Reviewer → Documentation → Orchestrator`
+`Orchestrator → Researcher → Specialist → Tester → Reviewer → Documentation → Orchestrator`
 
 - Invoke **only** the specialists relevant to the task.
 - Handoffs must state: goal, files touched, verification evidence, and open risks/blockers.

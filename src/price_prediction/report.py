@@ -1,4 +1,4 @@
-"""Build a modern static HTML EDA report (``reports/index.html``) from real dataset outputs."""
+"""Render static HTML EDA report (``reports/index.html``) from ``reports/summary.json`` and PNGs."""
 
 import argparse
 import html
@@ -8,19 +8,18 @@ from typing import Any
 
 
 def render_html(summary: dict[str, Any], figures: list[str], source_label: str) -> str:
-    """Render a self-contained modern HTML dashboard for the EDA summary and figures."""
-    ps = summary["price_stats"]
-    ts = summary["text_length_stats"]
+    """Render a clean, modern HTML dashboard for the EDA summary and figures."""
+    ps, ts = summary["price_stats"], summary["text_length_stats"]
     hi = summary["highest_item"] or {"title": "N/A", "price": 0}
     lo = summary["lowest_item"] or {"title": "N/A", "price": 0}
+    cap = summary.get("viz_price_cap", 5000)
 
     bin_rows = "\n".join(
         f"<tr><td>{html.escape(str(r['length_bin']))}</td><td>{r['count']:,}</td>"
         f"<td>${r['mean']:,.2f}</td><td>${r['median']:,.2f}</td>"
         f"<td>${r['min']:,.2f}</td><td>${r['max']:,.2f}</td></tr>"
         for r in summary["price_by_length_bin"]
-    ) or "<tr><td colspan='6'>Not enough distinct text-length bins.</td></tr>"
-
+    )
     fig_cards = "\n".join(
         f'<div class="card"><img src="figures/{html.escape(f)}" alt="{html.escape(f)}" loading="lazy"></div>'
         for f in figures
@@ -59,11 +58,11 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
     <header>
       <span class="badge">{html.escape(source_label)}</span>
       <h1>PriceScribe: Exploratory Data Analysis</h1>
-      <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) | Automated CI/CD Report</p>
+      <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) | Visualizations capped at ${cap:,}</p>
     </header>
 
     <section class="grid">
-      <div class="kpi"><div class="label">Total Records</div><div class="value">{summary['total_rows']:,}</div><div class="sub">{summary['valid_price_rows']:,} valid prices</div></div>
+      <div class="kpi"><div class="label">Total Raw Records</div><div class="value">{summary['total_rows']:,}</div><div class="sub">{summary['valid_price_rows']:,} valid prices</div></div>
       <div class="kpi"><div class="label">Mean Price</div><div class="value">${ps['mean']:,.2f}</div><div class="sub">Median: ${ps['median']:,.2f}</div></div>
       <div class="kpi"><div class="label">Highest Price</div><div class="value">${hi['price']:,.2f}</div><div class="sub">{html.escape(hi['title'][:52])}</div></div>
       <div class="kpi"><div class="label">Lowest Price</div><div class="value">${lo['price']:,.2f}</div><div class="sub">{html.escape(lo['title'][:52])}</div></div>
@@ -79,6 +78,7 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
           <tr><td>Null / N/A prices</td><td>{summary['null_prices']:,}</td></tr>
           <tr><td>Zero prices ($0.00)</td><td>{summary['zero_prices']:,}</td></tr>
           <tr><td>Negative prices</td><td>{summary['negative_prices']:,}</td></tr>
+          <tr><td>Above ${cap:,} (excluded from charts)</td><td>{summary.get('above_cap_count', 0):,}</td></tr>
           <tr><td>Duplicate titles</td><td>{summary['duplicate_titles']:,}</td></tr>
           <tr><td>Null text records</td><td>{summary['null_text']:,}</td></tr>
           <tr><td>Empty text records (0 chars)</td><td>{summary['empty_text']:,}</td></tr>
@@ -94,7 +94,7 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
       </table>
     </div>
 
-    <h2>Visualizations</h2>
+    <h2>Visualizations (capped at ${cap:,})</h2>
     {fig_cards}
   </div>
 </body>
@@ -103,33 +103,22 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate reports/index.html from real dataset or saved summary.json.")
-    parser.add_argument("--input", type=Path, default=None, help="CSV/Parquet file with title, price, full.")
-    parser.add_argument("--summary", type=Path, default=None, help="Precomputed real summary.json to re-render HTML.")
-    parser.add_argument("--out-dir", type=Path, default=Path("reports"), help="Output directory for index.html and figures/.")
+    parser = argparse.ArgumentParser(description="Render reports/index.html from summary.json and figures.")
+    parser.add_argument("--summary", type=Path, default=Path("reports/summary.json"))
+    parser.add_argument("--out-dir", type=Path, default=Path("reports"))
     args = parser.parse_args()
 
-    if args.summary and args.summary.exists():
-        summary = json.loads(args.summary.read_text(encoding="utf-8"))
-        fig_dir = args.out_dir / "figures"
-        figures = sorted(p.name for p in fig_dir.glob("*.png")) if fig_dir.exists() else []
-        source_label = "Full Dataset: raw_meta_Electronics (full)"
-    elif args.input and args.input.exists():
-        import pandas as pd
+    if not args.summary.exists():
+        raise SystemExit(f"Missing {args.summary}. Run notebooks/01_eda.ipynb first.")
 
-        from price_prediction.eda import compute_eda_summary, generate_eda_plots
-
-        df = pd.read_parquet(args.input) if args.input.suffix == ".parquet" else pd.read_csv(args.input)
-        summary = compute_eda_summary(df)
-        figures = generate_eda_plots(df, args.out_dir / "figures")
-        source_label = f"Dataset: {args.input.name}"
-        args.out_dir.mkdir(parents=True, exist_ok=True)
-        (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    else:
-        raise SystemExit("Provide --input <file> or --summary <summary.json>. Synthetic/fake data is disabled.")
-
+    summary = json.loads(args.summary.read_text(encoding="utf-8"))
+    fig_dir = args.out_dir / "figures"
+    figures = sorted(p.name for p in fig_dir.glob("*.png")) if fig_dir.exists() else []
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "index.html").write_text(render_html(summary, figures, source_label), encoding="utf-8")
+    (args.out_dir / "index.html").write_text(
+        render_html(summary, figures, source_label="Full Dataset: raw_meta_Electronics"),
+        encoding="utf-8",
+    )
     print(f"Generated {args.out_dir / 'index.html'} with {len(figures)} figures.")
 
 

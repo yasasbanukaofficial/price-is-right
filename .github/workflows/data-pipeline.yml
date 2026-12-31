@@ -1,0 +1,66 @@
+name: Data Pipeline & Artifact Publish
+
+on:
+  schedule:
+    # Weekly refresh on Sundays at 03:00 UTC.
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      max_records:
+        description: "Optional record limit for dry-run smoke tests (blank = full dataset)"
+        required: false
+        default: ""
+      publish:
+        description: "Publish validated artifacts to Hugging Face Hub"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run unit & pipeline tests
+        run: uv run pytest -v tests/test_parser.py tests/test_pipeline.py
+
+      - name: Run reproducible streaming pipeline
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_ARTIFACT_REPO: ${{ secrets.HF_ARTIFACT_REPO }}
+        run: |
+          ARGS="--out-dir /tmp/pipeline-reports"
+          if [ -n "${{ inputs.max_records }}" ]; then
+            ARGS="$ARGS --max-records ${{ inputs.max_records }}"
+          fi
+          if [ "${{ inputs.publish }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ -n "$HF_TOKEN" ]; then
+              ARGS="$ARGS --publish"
+            else
+              echo "HF_TOKEN secret not configured; skipping HF Hub publish."
+            fi
+          fi
+          uv run python -m price_prediction.data.pipeline $ARGS
+
+      - name: Validate generated artifacts
+        run: uv run python -m price_prediction.data.artifacts --dir /tmp/pipeline-reports
+
+      - name: Upload validated artifacts as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eda-artifacts
+          path: /tmp/pipeline-reports/
+          retention-days: 14

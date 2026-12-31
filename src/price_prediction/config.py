@@ -20,24 +20,35 @@ DATASET_CONFIG = "raw_meta_Electronics"
 DATASET_SPLIT = "full"
 CATEGORY = "Electronics"
 
-# Filtering & text-scrubbing constants (mirrored from notebooks/01_eda.ipynb)
-MIN_PRICE = 0
-MAX_PRICE = 1000
+# Artifact provenance and publishing defaults
+PROCESSING_VERSION = "1.0.0"
+ARTIFACT_VERSION = "1.0.0"
+DEFAULT_ARTIFACT_REPO = "yasasbanukaofficial/price-is-right-artifacts"
+
+# Filtering & text-scrubbing constants (single source of truth matching parser.py)
+MIN_PRICE = 0.0
+FOCUS_PRICE = 1000.0
+MAX_PRICE = 5000.0
 MIN_CHARS = 600
 MAX_CHARS = 1000
 MAX_TEXT_EACH = 3000
 MAX_TEXT_TOTAL = 4000
+SCATTER_SAMPLE_SIZE = 3000
+HIST_BINS = 40
+RANDOM_SEED = 42
 
 PREFIX = "Price is $"
 QUESTION = "What does this cost to the nearest dollar?"
 
-REMOVALS = [
+REMOVALS = (
     "Part Number",
     "Best Sellers Rank",
+    "Batteries Included?",
+    "Batteries Required?",
     "Batteries Included",
     "Batteries Required",
     "Item model number",
     "Date First Available",
     "Model Number",
     "ASIN",
-]
+)

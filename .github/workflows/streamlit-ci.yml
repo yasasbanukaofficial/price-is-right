@@ -41,7 +41,7 @@ jobs:
         run: uv sync --frozen
 
       - name: Lint Python code (ruff)
-        run: uv run ruff check streamlit_app.py src/price_prediction/data tests/test_pipeline.py tests/test_streamlit_app.py
+        run: uv run ruff check streamlit_app.py src/price_prediction/charts.py src/price_prediction/data tests/test_pipeline.py tests/test_streamlit_app.py
 
       - name: Validate dashboard artifact schemas & invariants
         run: uv run python -m price_prediction.data.artifacts --dir reports

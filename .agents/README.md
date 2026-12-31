@@ -9,15 +9,17 @@ Lightweight workflow for AI-assisted development on **The Price Is Right** (`pri
 | Agent | File | When to Use | Expected Input | Expected Output |
 |---|---|---|---|---|
 | **Orchestrator** | [orchestrator.md](orchestrator.md) | Task planning, decomposition, status tracking | User goal, `PROJECT_STATUS.md` | Scoped task plan, assignments, verified summary |
+| **Researcher** | [researcher.md](researcher.md) | Researching repos/docs before implementing a task | Task topic, open questions | Updated `references/BEST_PRACTICES.md` with cited patterns |
 | **Data Engineer** | [data-engineer.md](data-engineer.md) | Dataset loading, cleaning, parsing, splits, features | Task spec, dataset schema | Clean pipeline code/notebooks, row-count & leakage report |
 | **ML Engineer** | [ml-engineer.md](ml-engineer.md) | Classical ML baselines and PyTorch neural networks | Prepared splits, target metrics | Trained/evaluable model code, logged experiment results |
 | **LLM Engineer** | [llm-engineer.md](llm-engineer.md) | Pretrained LLM baselines, prompts, LoRA/QLoRA | Prepared splits, compute budget | Fine-tuning/inference code, quantization & eval metrics |
 | **Tester** | [tester.md](tester.md) | Writing/running unit, integration, data, and edge-case tests | Changed files, expected behavior | Tests, exact commands executed, actual pass/fail output |
+| **Efficiency** | [efficiency.md](efficiency.md) | Auditing line count, complexity, and runtime/memory efficiency after every test run (pass or fail) | Diff, test results, relevant files | Concrete shorter/faster alternatives + `PASS`/`SIMPLIFY` verdict |
 | **Reviewer** | [reviewer.md](reviewer.md) | Independent review before merge | Diff, relevant context | Structured `PR Review Summary` with `file:line` findings |
 | **Documentation** | [documentation.md](documentation.md) | Updating status, decisions, setup, and experiment logs | Verified changes & results | Concise updates to `PROJECT_STATUS.md` / docs |
 
 ### Default Workflow
-`Orchestrator → Specialist → Tester → Reviewer → Documentation → Orchestrator`
+`Orchestrator → Researcher → Specialist → Tester → Efficiency → Reviewer → Documentation → Orchestrator`
 
 - Invoke **only** the specialists relevant to the task.
 - Handoffs must state: goal, files touched, verification evidence, and open risks/blockers.
@@ -94,7 +96,7 @@ loss.backward()
 - **J.** Use Git branches for isolated features.
 - **K.** Never expose API keys or credentials.
 - **L.** Preserve reproducibility through dependency and configuration management.
-- **M.** **Never touch `main`.** Always create feature branches from `dev` and open pull requests targeting `dev`.
+- **M.** **Branch hierarchy (`main` > `prod` > `dev`).** Never touch or merge into `main` or `prod`. Always create feature branches from `dev`; merging into `dev` is allowed.
 - **N.** **Flag large/stacked PRs.** If a PR has more than 30 changed files, inform the user immediately before proceeding (avoid stacking PRs on top of previous unmerged PRs).
 
 ---

@@ -29,7 +29,7 @@
 <body>
   <div class="wrap">
     <header>
-      <span class="badge">Full Dataset: raw_meta_Electronics</span>
+      <span class="badge">Full Dataset: raw_meta_Electronics (Item.parse EDA)</span>
       <h1>PriceScribe: Exploratory Data Analysis</h1>
       <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) | Visualizations capped at $5,000</p>
     </header>
@@ -40,41 +40,43 @@
       <div class="kpi"><div class="label">Highest Price</div><div class="value">$44,630.00</div><div class="sub">Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz</div></div>
       <div class="kpi"><div class="label">Lowest Price</div><div class="value">$0.00</div><div class="sub">Mechanical Keyboards: Buying Your First Keyboard</div></div>
       <div class="kpi"><div class="label">Outliers (IQR)</div><div class="value">74,822</div><div class="sub">14.21% (&gt; $132.01)</div></div>
-      <div class="kpi"><div class="label">Median Text Length</div><div class="value">1,364</div><div class="sub">chars (mean 1,520.0)</div></div>
+      <div class="kpi"><div class="label">Median Text Length</div><div class="value">1,363</div><div class="sub">chars (mean 1,519.6)</div></div>
     </section>
 
     <h2>Data Quality Summary</h2>
     <div class="card">
       <table>
-        <thead><tr><th>Check</th><th>Count</th></tr></thead>
+        <thead><tr><th>Check</th><th>Count</th><th>% of Raw</th></tr></thead>
         <tbody>
-          <tr><td>Null / N/A prices</td><td>1,083,563</td></tr>
-          <tr><td>Zero prices ($0.00)</td><td>10</td></tr>
-          <tr><td>Negative prices</td><td>0</td></tr>
-          <tr><td>Above $5,000 (excluded from charts)</td><td>210</td></tr>
-          <tr><td>Duplicate titles</td><td>58,662</td></tr>
-          <tr><td>Null text records</td><td>0</td></tr>
-          <tr><td>Empty text records (0 chars)</td><td>94</td></tr>
+          <tr><td><strong>Valid priced items</strong></td><td><strong>526,449</strong></td><td><strong>32.7%</strong></td></tr>
+          <tr><td>Null / N/A prices</td><td>1,083,563</td><td>67.3%</td></tr>
+          <tr><td>Zero prices ($0.00)</td><td>10</td><td>0.001%</td></tr>
+          <tr><td>Negative prices</td><td>0</td><td>0.000%</td></tr>
+          <tr><td>Above $5,000 (excluded from charts)</td><td>210</td><td>0.013%</td></tr>
+          <tr><td>Duplicate titles</td><td>58,662</td><td>3.6%</td></tr>
+          <tr><td>Null text records</td><td>0</td><td>0.000%</td></tr>
+          <tr><td>Empty text records (0 chars)</td><td>94</td><td>0.006%</td></tr>
         </tbody>
       </table>
+      <p class="muted" style="margin-top:.85rem;">Why are 1,083,563 (67.3%) prices missing? Almost all (1,083,247) are literal &#x27;None&#x27; values in raw_meta_Electronics, with 266 &#x27;—&#x27; placeholders. Missing-price items are older/lower-engagement listings (median 9 ratings vs 20 for priced items), which is normal in Amazon Reviews 2023 when products are discontinued or out of stock at scrape time.</p>
     </div>
 
     <h2>Price Range by Text Length Quartile</h2>
     <div class="card">
       <table>
         <thead><tr><th>Text Length Range (chars)</th><th>Count</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th></tr></thead>
-        <tbody><tr><td>21 to 867 chars</td><td>131,327</td><td>$64.62</td><td>$19.99</td><td>$0.00</td><td>$4,999.99</td></tr>
-<tr><td>867 to 1,364 chars</td><td>131,779</td><td>$70.90</td><td>$18.99</td><td>$0.00</td><td>$5,000.00</td></tr>
-<tr><td>1,364 to 2,019 chars</td><td>131,557</td><td>$86.37</td><td>$21.99</td><td>$0.00</td><td>$4,999.99</td></tr>
-<tr><td>2,019 to 4,000 chars</td><td>131,576</td><td>$150.46</td><td>$30.12</td><td>$0.00</td><td>$4,999.00</td></tr></tbody>
+        <tbody><tr><td>20 to 867 chars</td><td>131,714</td><td>$64.59</td><td>$19.99</td><td>$0.00</td><td>$4,999.99</td></tr>
+<tr><td>867 to 1,363 chars</td><td>131,480</td><td>$70.93</td><td>$18.99</td><td>$0.00</td><td>$5,000.00</td></tr>
+<tr><td>1,363 to 2,018 chars</td><td>131,528</td><td>$86.41</td><td>$21.99</td><td>$0.00</td><td>$4,999.99</td></tr>
+<tr><td>2,018 to 4,000 chars</td><td>131,517</td><td>$150.49</td><td>$30.19</td><td>$0.00</td><td>$4,999.00</td></tr></tbody>
       </table>
     </div>
 
     <h2>Visualizations (capped at $5,000)</h2>
-    <div class="card"><img src="figures/data_quality_summary.png" alt="data_quality_summary.png" loading="lazy"></div>
-<div class="card"><img src="figures/price_distribution.png" alt="price_distribution.png" loading="lazy"></div>
+    <div class="card"><img src="figures/price_distribution.png" alt="price_distribution.png" loading="lazy"></div>
 <div class="card"><img src="figures/price_outliers_boxplot.png" alt="price_outliers_boxplot.png" loading="lazy"></div>
 <div class="card"><img src="figures/price_vs_text_length.png" alt="price_vs_text_length.png" loading="lazy"></div>
+<div class="card"><img src="figures/data_quality_summary.png" alt="data_quality_summary.png" loading="lazy"></div>
   </div>
 </body>
 </html>

@@ -69,3 +69,7 @@ Living notes maintained by the **Researcher** agent before major tasks. Grounded
   - Cap visualization axes at **`$5,000`** (plus a **`<= $1,000`** main-market panel); avoid unclipped outlier plots that crush 99% of bars into one bin.
   - Present notebook summaries as clean Pandas DataFrames (`text/html`), never raw `json.dumps` blobs.
 - **Efficiency gate:** After every **Tester** run (pass or fail), run the **Efficiency** agent ([`.agents/efficiency.md`](../.agents/efficiency.md)) to catch verbose code and faster/shorter stdlib/library idioms.
+- **Reference implementation inspected ([`ed-donner/llm_engineering/week6/pricer/parser.py`](https://github.com/ed-donner/llm_engineering/blob/main/week6/pricer/parser.py), [`loaders.py`](https://github.com/ed-donner/llm_engineering/blob/main/week6/pricer/loaders.py), [`day1.ipynb`](https://github.com/ed-donner/llm_engineering/blob/main/week6/day1.ipynb)):**
+  - `ItemLoader` uses `ProcessPoolExecutor(max_workers=max(cpu_count - 1, 1))` over `CHUNK_SIZE = 1000` slices (now mirrored in `src/price_prediction/loaders.py`).
+  - Ed Donner's `get_weight()` has a subtle `kilograms` bug (`amount / 0.453592` instead of `amount * 2.20462`); our `parser.py` uses the correct factor `2.20462`.
+  - Keep `ipywidgets` installed as a dev dependency to eliminate `TqdmWarning: IProgress not found` in Jupyter notebooks.

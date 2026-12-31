@@ -203,18 +203,33 @@ price-scribe/
 ├── .github/
 │   └── assets/                      # Light/dark SVG graphics used in this README
 │
-├── notebooks/
-│   ├── 01_eda.ipynb                 # Initial EDA: dataset inspection and stats
-│   └── 02_data_preprocessing.ipynb  # Data cleaning and preprocessing
+├── data/                            # Contents are git-ignored
+│   ├── raw/                         # Original, immutable data
+│   ├── interim/                     # Partly transformed data
+│   ├── processed/                   # Final datasets for modeling
+│   └── external/                    # Data from third-party sources
 │
-├── data/                            # Planned: dataset notes and local data setup
-├── src/                             # Planned: reusable training and evaluation code
+├── docs/                            # Project documentation
 ├── models/                          # Planned: baselines, LoRA adapters, checkpoints
 │
+├── notebooks/
+│   ├── 01_eda.ipynb                 # Initial EDA: dataset inspection and stats
+│   └── 02_data_preprocessing.ipynb  # Planned: data cleaning and preprocessing
+│
+├── references/                      # Data dictionaries and explanatory material
+├── reports/
+│   └── figures/                     # Generated charts
+│
+├── src/
+│   └── price_prediction/            # Reusable project code
+│       └── config.py                # Project paths
+│
+├── pyproject.toml                   # Package metadata and dependencies
+├── uv.lock                          # Locked dependency versions
 └── README.md
 ```
 
-The repository will evolve as new experiments and model implementations are introduced. All README graphics are kept in [`.github/assets/`](.github/assets) and referenced locally, so the README renders without any external asset hosting.
+The layout follows [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/). The repository will evolve as new experiments and model implementations are introduced. All README graphics are kept in [`.github/assets/`](.github/assets) and referenced locally, so the README renders without any external asset hosting.
 
 ---
 

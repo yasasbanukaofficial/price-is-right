@@ -23,7 +23,15 @@ price-prediction = "price_prediction:main"
 requires = ["uv_build>=0.13.1,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+
 [dependency-groups]
 dev = [
     "cookiecutter>=2.7.1",
+    "ipykernel>=7.4.0",
+    "ipywidgets>=8.1.9",
+    "nbconvert>=7.18.0",
+    "pytest>=9.2.0",
 ]

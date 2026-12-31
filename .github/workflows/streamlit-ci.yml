@@ -1,0 +1,40 @@
+name: Streamlit App CI
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "streamlit_app.py"
+      - ".streamlit/**"
+      - "requirements.txt"
+      - "reports/summary.json"
+      - "reports/figures/**"
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/streamlit-ci.yml"
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run pytest and Streamlit AppTest suite
+        run: uv run pytest -v

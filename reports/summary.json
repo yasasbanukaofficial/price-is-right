@@ -9,6 +9,7 @@
   "duplicate_titles": 58662,
   "null_text": 0,
   "empty_text": 94,
+  "missing_price_note": "Why are 1,083,563 (67.3%) prices missing? Almost all (1,083,247) are literal 'None' values in raw_meta_Electronics, with 266 '\u2014' placeholders. Missing-price items are older/lower-engagement listings (median 9 ratings vs 20 for priced items), which is normal in Amazon Reviews 2023 when products are discontinued or out of stock at scrape time.",
   "price_stats": {
     "count": 526449,
     "min": 0.0,
@@ -71,39 +72,39 @@
   "text_length_stats": {
     "min": 21,
     "max": 4000,
-    "mean": 1520.0,
-    "median": 1364.0
+    "mean": 1519.6,
+    "median": 1363.0
   },
   "price_by_length_bin": [
     {
-      "length_bin": "21 to 867 chars",
-      "count": 131327,
-      "mean": 64.62,
+      "length_bin": "20 to 867 chars",
+      "count": 131714,
+      "mean": 64.59,
       "median": 19.99,
       "min": 0.0,
       "max": 4999.99
     },
     {
-      "length_bin": "867 to 1,364 chars",
-      "count": 131779,
-      "mean": 70.9,
+      "length_bin": "867 to 1,363 chars",
+      "count": 131480,
+      "mean": 70.93,
       "median": 18.99,
       "min": 0.0,
       "max": 5000.0
     },
     {
-      "length_bin": "1,364 to 2,019 chars",
-      "count": 131557,
-      "mean": 86.37,
+      "length_bin": "1,363 to 2,018 chars",
+      "count": 131528,
+      "mean": 86.41,
       "median": 21.99,
       "min": 0.0,
       "max": 4999.99
     },
     {
-      "length_bin": "2,019 to 4,000 chars",
-      "count": 131576,
-      "mean": 150.46,
-      "median": 30.12,
+      "length_bin": "2,018 to 4,000 chars",
+      "count": 131517,
+      "mean": 150.49,
+      "median": 30.19,
       "min": 0.0,
       "max": 4999.0
     }

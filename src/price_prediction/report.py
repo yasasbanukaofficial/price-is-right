@@ -73,17 +73,19 @@ def render_html(summary: dict[str, Any], figures: list[str], source_label: str) 
     <h2>Data Quality Summary</h2>
     <div class="card">
       <table>
-        <thead><tr><th>Check</th><th>Count</th></tr></thead>
+        <thead><tr><th>Check</th><th>Count</th><th>% of Raw</th></tr></thead>
         <tbody>
-          <tr><td>Null / N/A prices</td><td>{summary['null_prices']:,}</td></tr>
-          <tr><td>Zero prices ($0.00)</td><td>{summary['zero_prices']:,}</td></tr>
-          <tr><td>Negative prices</td><td>{summary['negative_prices']:,}</td></tr>
-          <tr><td>Above ${cap:,} (excluded from charts)</td><td>{summary.get('above_cap_count', 0):,}</td></tr>
-          <tr><td>Duplicate titles</td><td>{summary['duplicate_titles']:,}</td></tr>
-          <tr><td>Null text records</td><td>{summary['null_text']:,}</td></tr>
-          <tr><td>Empty text records (0 chars)</td><td>{summary['empty_text']:,}</td></tr>
+          <tr><td><strong>Valid priced items</strong></td><td><strong>{summary['valid_price_rows']:,}</strong></td><td><strong>{100*summary['valid_price_rows']/summary['total_rows']:.1f}%</strong></td></tr>
+          <tr><td>Null / N/A prices</td><td>{summary['null_prices']:,}</td><td>{100*summary['null_prices']/summary['total_rows']:.1f}%</td></tr>
+          <tr><td>Zero prices ($0.00)</td><td>{summary['zero_prices']:,}</td><td>{100*summary['zero_prices']/summary['total_rows']:.3f}%</td></tr>
+          <tr><td>Negative prices</td><td>{summary['negative_prices']:,}</td><td>{100*summary['negative_prices']/summary['total_rows']:.3f}%</td></tr>
+          <tr><td>Above ${cap:,} (excluded from charts)</td><td>{summary.get('above_cap_count', 0):,}</td><td>{100*summary.get('above_cap_count', 0)/summary['total_rows']:.3f}%</td></tr>
+          <tr><td>Duplicate titles</td><td>{summary['duplicate_titles']:,}</td><td>{100*summary['duplicate_titles']/summary['total_rows']:.1f}%</td></tr>
+          <tr><td>Null text records</td><td>{summary['null_text']:,}</td><td>{100*summary['null_text']/summary['total_rows']:.3f}%</td></tr>
+          <tr><td>Empty text records (0 chars)</td><td>{summary['empty_text']:,}</td><td>{100*summary['empty_text']/summary['total_rows']:.3f}%</td></tr>
         </tbody>
       </table>
+      <p class="muted" style="margin-top:.85rem;">{html.escape(summary.get('missing_price_note', 'Missing prices in Amazon Reviews 2023 are mainly literal "None" values from older, discontinued, or unavailable listings at scrape time.'))}</p>
     </div>
 
     <h2>Price Range by Text Length Quartile</h2>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PriceScribe: EDA Report</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --border:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --accent:#6366f1; --teal:#14b8a6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1120px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    header { margin-bottom:2rem; border-bottom:1px solid var(--border); padding-bottom:1rem; }
+    h1 { margin:0 0 .35rem; font-size:1.85rem; }
+    .badge { display:inline-block; background:rgba(99,102,241,.18); color:#a5b4fc; border:1px solid rgba(99,102,241,.4); padding:.2rem .6rem; border-radius:999px; font-size:.78rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin:1.5rem 0; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem 1.15rem; }
+    .kpi .label { color:var(--muted); font-size:.82rem; }
+    .kpi .value { font-size:1.5rem; font-weight:700; margin-top:.2rem; color:#f9fafb; }
+    .kpi .sub { font-size:.78rem; color:var(--teal); margin-top:.15rem; }
+    h2 { margin:2.2rem 0 .9rem; font-size:1.25rem; border-left:3px solid var(--accent); padding-left:.65rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
+    .card img { width:100%; height:auto; border-radius:8px; display:block; background:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:.92rem; }
+    th, td { text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    .muted { color:var(--muted); font-size:.88rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">Full Dataset: raw_meta_Electronics (Item.parse EDA)</span>
+      <h1>PriceScribe: Exploratory Data Analysis</h1>
+      <p class="muted">Amazon Reviews 2023 (<code>raw_meta_Electronics</code>) | Visualizations capped at $5,000</p>
+    </header>
+
+    <section class="grid">
+      <div class="kpi"><div class="label">Total Raw Records</div><div class="value">1,610,012</div><div class="sub">526,449 valid prices</div></div>
+      <div class="kpi"><div class="label">Mean Price</div><div class="value">$96.46</div><div class="sub">Median: $22.90</div></div>
+      <div class="kpi"><div class="label">Highest Price</div><div class="value">$44,630.00</div><div class="sub">Dell PowerEdge C6320 24B 8X E5-2620 V4 8-Core 2.1Ghz</div></div>
+      <div class="kpi"><div class="label">Lowest Price</div><div class="value">$0.00</div><div class="sub">Mechanical Keyboards: Buying Your First Keyboard</div></div>
+      <div class="kpi"><div class="label">Outliers (IQR)</div><div class="value">74,822</div><div class="sub">14.21% (&gt; $132.01)</div></div>
+      <div class="kpi"><div class="label">Median Text Length</div><div class="value">1,405</div><div class="sub">chars (mean 1,563.4)</div></div>
+    </section>
+
+    <h2>Data Quality Summary</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Check</th><th>Count</th><th>% of Raw</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Valid priced items</strong></td><td><strong>526,449</strong></td><td><strong>32.7%</strong></td></tr>
+          <tr><td>Null / N/A prices</td><td>1,083,563</td><td>67.3%</td></tr>
+          <tr><td>Zero prices ($0.00)</td><td>10</td><td>0.001%</td></tr>
+          <tr><td>Negative prices</td><td>0</td><td>0.000%</td></tr>
+          <tr><td>Above $5,000 (excluded from charts)</td><td>210</td><td>0.013%</td></tr>
+          <tr><td>Duplicate titles</td><td>58,662</td><td>3.6%</td></tr>
+          <tr><td>Null text records</td><td>0</td><td>0.000%</td></tr>
+          <tr><td>Empty text records (0 chars)</td><td>94</td><td>0.006%</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:.85rem;">Why are 1,083,563 (67.3%) prices missing? Almost all (1,083,247) are literal &#x27;None&#x27; values in raw_meta_Electronics, with 266 &#x27;—&#x27; placeholders. Missing-price items are older/lower-engagement listings (median 9 ratings vs 20 for priced items), which is normal in Amazon Reviews 2023 when products are discontinued or out of stock at scrape time.</p>
+    </div>
+
+    <h2>Price Range by Text Length Quartile</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Text Length Range (chars)</th><th>Count</th><th>Mean</th><th>Median</th><th>Min</th><th>Max</th></tr></thead>
+        <tbody><tr><td>24 to 894 chars</td><td>131,767</td><td>$65.00</td><td>$19.99</td><td>$0.00</td><td>$4,999.99</td></tr>
+<tr><td>894 to 1,405 chars</td><td>131,454</td><td>$71.19</td><td>$19.00</td><td>$0.00</td><td>$5,000.00</td></tr>
+<tr><td>1,405 to 2,079 chars</td><td>131,466</td><td>$86.50</td><td>$22.50</td><td>$0.00</td><td>$4,999.99</td></tr>
+<tr><td>2,079 to 4,000 chars</td><td>131,552</td><td>$149.72</td><td>$29.99</td><td>$0.00</td><td>$4,999.00</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>Visualizations (capped at $5,000)</h2>
+    <div class="card"><img src="figures/price_distribution.png" alt="price_distribution.png" loading="lazy"></div>
+<div class="card"><img src="figures/price_outliers_boxplot.png" alt="price_outliers_boxplot.png" loading="lazy"></div>
+<div class="card"><img src="figures/price_vs_text_length.png" alt="price_vs_text_length.png" loading="lazy"></div>
+<div class="card"><img src="figures/data_quality_summary.png" alt="data_quality_summary.png" loading="lazy"></div>
+  </div>
+</body>
+</html>

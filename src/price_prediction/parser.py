@@ -23,7 +23,7 @@ _WEIGHT_TO_LB = {
     "gram": 1 / 453.592, "grams": 1 / 453.592, "g": 1 / 453.592,
 }
 
-# Avoid backtracking lookaheads and use re.ASCII so full-dataset parsing stays fast.
+# Strip markdown links, 7+ char SKU/model codes (ed-donner pattern), and mixed alnum tokens.
 _MD_RE = re.compile(r"!?\[[^\]\n]*\]\([^)\n]*\)|!?\[[^\]\n]*\]\[[^\]\n]*\]")
 _ALNUM_MIX_RE = re.compile(r"\b(?:[A-Za-z]+\d+|\d+[A-Za-z]+)[A-Za-z0-9]*\b", re.ASCII)
 _EMPTY_PAREN_RE = re.compile(r"\(\s*Model\s*(?:/\s*)*\)|\(\s*\)|(?:/\s*){2,}", flags=re.I)

@@ -27,6 +27,7 @@ REQUIRED_SUMMARY_KEYS = (
     "duplicate_titles",
     "null_text",
     "empty_text",
+    "missing_price_note",
     "price_stats",
     "capped_5k_stats",
     "focused_1k_stats",
@@ -112,6 +113,8 @@ class TestHtmlReportAndFigures:
         for heading in headings:
             assert "\u2014" not in heading, f"Found em-dash in heading: {heading!r}"
         assert "5,000" in html
+        assert "Valid priced items" in html
+        assert "None" in html
 
         for filename in EXPECTED_FIGURES:
             fig_path = figures_dir / filename
@@ -140,6 +143,7 @@ class TestEdaNotebook:
         assert "Unclipped" not in all_source
         assert "batch_size" not in all_source
         assert "Item.parse(" in all_source
+        assert "from price_prediction.plots import" in all_source
 
         assert len(code_cells) > 0
         has_inline_png = False

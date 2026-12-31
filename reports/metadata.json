@@ -1,0 +1,11 @@
+{
+  "dataset_source": "McAuley-Lab/Amazon-Reviews-2023",
+  "dataset_config": "raw_meta_Electronics",
+  "dataset_revision": "2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e",
+  "processing_timestamp": "2026-12-31T06:31:10+00:00",
+  "source_record_count": 1610012,
+  "valid_record_count": 526449,
+  "rejected_record_count": 1083563,
+  "processing_version": "1.0.0",
+  "artifact_version": "1.0.0"
+}

@@ -198,49 +198,75 @@ A model is only useful if it fits the problem, the budget, and the latency targe
 ## Repository Structure
 
 ```text
-price-scribe/
-│
+price-is-right/
 ├── .github/
-│   └── assets/                      # Light/dark SVG graphics used in this README
-│
+│   ├── assets/                        # Light/dark SVG graphics used in this README
+│   └── workflows/
+│       ├── streamlit-ci.yml           # PR & push CI (lock check, ruff, schema validation, pytest/AppTest)
+│       ├── data-pipeline.yml          # Scheduled & manual streaming pipeline + HF Hub publishing
+│       └── eda-report.yml             # Legacy static HTML report deploy to GitHub Pages
+├── .streamlit/config.toml             # Dual light/dark bi-dashboard theme
+├── docs/
+│   ├── ARCHITECTURE.md                # Pipeline, artifact contract, and chart engineering decisions
+│   └── CICD.md                        # Workflows, secrets, branch rules, and local commands
 ├── notebooks/
-│   ├── 01_eda.ipynb                 # Initial EDA: dataset inspection and stats
-│   └── 02_data_preprocessing.ipynb  # Data cleaning and preprocessing
-│
-├── data/                            # Planned: dataset notes and local data setup
-├── src/                             # Planned: reusable training and evaluation code
-├── models/                          # Planned: baselines, LoRA adapters, checkpoints
-│
+│   └── 01_eda.ipynb                   # Exploratory data analysis notebook (real executed outputs)
+├── reports/
+│   ├── summary.json                   # Validated price/quality/quartile stats
+│   ├── eda_chart_data.json            # Exact histogram bins + real sampled scatter points
+│   └── metadata.json                  # Dataset provenance (source, revision SHA, timestamp, versions)
+├── src/price_prediction/
+│   ├── config.py                      # Central paths, bounds, versions, and HF artifact repo config
+│   ├── parser.py                      # Text scrubbing & weight extraction
+│   ├── schema.py                      # Pydantic Item model and Item.parse()
+│   ├── loaders.py                     # Parallel Item loader for notebooks/modeling
+│   ├── plots.py                       # Reusable matplotlib/seaborn notebook helpers
+│   ├── report.py                      # Static HTML report generator
+│   └── data/                          # Reproducible streaming pipeline
+│       ├── ingestion.py               # HF streaming iterator + revision SHA resolver
+│       ├── validation.py              # Price classifier + artifact invariant validators
+│       ├── analysis.py                # Single-pass stats, histograms, quartiles, reservoir sampling
+│       ├── artifacts.py               # Metadata builder + atomic writer + CLI validator
+│       ├── publish.py                 # Versioned HF Hub artifact publisher
+│       └── pipeline.py                # CLI orchestrator
+├── tests/                             # Parser, EDA outputs, pipeline, and Streamlit AppTest suite
+├── streamlit_app.py                   # Live responsive EDA dashboard (https://price-is-right.streamlit.app/)
+├── requirements.txt                   # Minimal runtime deps for Streamlit Community Cloud
+├── pyproject.toml / uv.lock           # Pinned project dependencies
 └── README.md
 ```
 
-The repository will evolve as new experiments and model implementations are introduced. All README graphics are kept in [`.github/assets/`](.github/assets) and referenced locally, so the README renders without any external asset hosting.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CICD.md](docs/CICD.md) for full details.
 
 ---
 
 ## Getting Started
 
-1. **Install the packages** used by the initial EDA notebook:
+1. **Install dependencies** with [`uv`](https://docs.astral.sh/uv/):
 
    ```bash
-   pip install datasets pandas numpy matplotlib seaborn
+   uv sync --frozen
    ```
 
-2. **Open a notebook** in VS Code, Jupyter, or Google Colab:
-   - [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb)
-   - [`notebooks/02_data_preprocessing.ipynb`](notebooks/02_data_preprocessing.ipynb)
+2. **Run the interactive Streamlit dashboard:**
 
-3. **Restart the kernel after installing packages.** If you install or upgrade packages with terminal-based commands like `pip` or `uv` (or via `!pip`/`%pip` in a cell), restart the notebook kernel so the new packages are picked up. This is especially important on Google Colab.
+   ```bash
+   uv run streamlit run streamlit_app.py
+   ```
 
-4. **Google Colab: upload the `src/` directory.** When running on Colab, upload the `src/` directory (alongside the notebook) so imports from `src` resolve correctly.
+3. **Run the reproducible data pipeline or validate artifacts:**
 
-The planned modeling stack adds:
+   ```bash
+   uv run python -m price_prediction.data.artifacts --dir reports
+   uv run python -m price_prediction.data.pipeline --max-records 2000 --out-dir /tmp/eda-smoke
+   ```
 
-```bash
-pip install scikit-learn torch transformers peft trl
-```
+4. **Run linting and tests:**
 
-After installing these, restart the kernel again before running the modeling notebooks.
+   ```bash
+   uv run ruff check streamlit_app.py src/price_prediction/data tests/test_pipeline.py tests/test_streamlit_app.py
+   uv run pytest -v
+   ```
 
 ---
 

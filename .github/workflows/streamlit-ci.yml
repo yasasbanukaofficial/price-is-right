@@ -8,7 +8,7 @@ on:
       - ".streamlit/**"
       - "requirements.txt"
       - "reports/summary.json"
-      - "reports/figures/**"
+      - "reports/eda_chart_data.json"
       - "src/**"
       - "tests/**"
       - "pyproject.toml"

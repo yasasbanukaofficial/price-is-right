@@ -1,4 +1,9 @@
-"""Streamlit EDA dashboard for The Price Is Right (Amazon Electronics 2023)."""
+"""Streamlit EDA dashboard for The Price Is Right (Amazon Electronics 2023).
+
+All visualizations are rendered interactively in code via Apache ECharts from
+real aggregated/sampled dataset artifacts (`reports/summary.json` and
+`reports/eda_chart_data.json`). No static PNG images are embedded.
+"""
 
 import json
 from pathlib import Path
@@ -7,13 +12,12 @@ import pandas as pd
 import streamlit as st
 
 REPORTS_DIR = Path(__file__).resolve().parent / "reports"
-FIGURES_DIR = REPORTS_DIR / "figures"
 DATASET_URL = "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023"
 
 SCOPES = {
-    "Focus (<= $1,000)": "focused_1k_stats",
-    "Chart cap (<= $5,000)": "capped_5k_stats",
-    "Full dataset": "price_stats",
+    "Focus (<= $1,000)": ("focused_1k_stats", "hist_1k"),
+    "Chart cap (<= $5,000)": ("capped_5k_stats", "hist_5k"),
+    "Full dataset": ("price_stats", "hist_full"),
 }
 
 st.set_page_config(
@@ -24,8 +28,8 @@ st.set_page_config(
 
 
 @st.cache_data
-def load_summary(path: Path) -> dict:
-    # Cache JSON parsing across filter reruns since reports/summary.json is static.
+def load_json(path: Path) -> dict:
+    # Cache static JSON artifacts across filter reruns.
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -36,8 +40,8 @@ def build_quality_df(summary: dict) -> pd.DataFrame:
         ("Valid priced items", summary["valid_price_rows"]),
         ("Null / N/A prices", summary["null_prices"]),
         ("Duplicate titles", summary["duplicate_titles"]),
-        (f"Above ${cap:,} (excluded from charts)", summary["above_cap_count"]),
-        ("Empty text records (0 chars)", summary["empty_text"]),
+        (f"Above ${cap:,} (chart cap)", summary["above_cap_count"]),
+        ("Empty text (0 chars)", summary["empty_text"]),
         ("Zero prices ($0.00)", summary["zero_prices"]),
         ("Negative prices", summary["negative_prices"]),
         ("Null text records", summary["null_text"]),
@@ -50,12 +54,22 @@ def build_quality_df(summary: dict) -> pd.DataFrame:
     )
 
 
+def nearest_bin_label(bins: list[dict], value: float) -> str:
+    """Return the histogram bin label whose midpoint is closest to `value`."""
+    return min(bins, key=lambda b: abs(b["mid"] - value))["label"]
+
+
 summary_path = REPORTS_DIR / "summary.json"
-if not summary_path.exists():
-    st.error("Run `notebooks/01_eda.ipynb` first to generate `reports/summary.json`.")
+chart_data_path = REPORTS_DIR / "eda_chart_data.json"
+if not summary_path.exists() or not chart_data_path.exists():
+    st.error(
+        "Missing `reports/summary.json` or `reports/eda_chart_data.json`. "
+        "Generate both from the real dataset before starting the dashboard."
+    )
     st.stop()
 
-summary = load_summary(summary_path)
+summary = load_json(summary_path)
+chart_data = load_json(chart_data_path)
 total_rows = summary["total_rows"]
 cap = summary.get("viz_price_cap", 5000)
 ps = summary["price_stats"]
@@ -74,7 +88,7 @@ with st.container(horizontal=True, vertical_alignment="center"):
 
 st.caption(
     f"McAuley-Lab/Amazon-Reviews-2023 (`raw_meta_Electronics`, full split): "
-    f"{total_rows:,} raw records analyzed in `notebooks/01_eda.ipynb`."
+    f"{total_rows:,} raw records. Every chart below is rendered dynamically from data in code."
 )
 
 scope_label = st.segmented_control(
@@ -86,7 +100,9 @@ scope_label = st.segmented_control(
     bind="query-params",
     label_visibility="collapsed",
 )
-stats = summary[SCOPES[scope_label]]
+stats_key, hist_key = SCOPES[scope_label]
+stats = summary[stats_key]
+hist_rows = chart_data[hist_key]
 
 # 1. KPI strip (all metrics omit delta so card heights stay aligned).
 st.subheader("1. Dataset at a glance", anchor=False)
@@ -139,45 +155,111 @@ st.info(
     icon=":material/info:",
 )
 
-# 2. All four EDA figures visible immediately (no collapsed expander).
-st.subheader("2. Price distributions and data quality", anchor=False)
-fig_specs = [
-    (
-        "price_distribution.png",
-        f"Price distribution (<= $1,000 focus and <= ${cap:,} cap)",
-        "Histograms of actual USD prices capped at $1,000 and $5,000 with median and mean markers",
-    ),
-    (
-        "price_outliers_boxplot.png",
-        f"Price outliers and IQR fences (<= ${cap:,})",
-        "Boxplots of actual USD prices showing IQR upper outlier fences for $1,000 and $5,000 scopes",
-    ),
-    (
-        "price_vs_text_length.png",
-        f"Price vs. text length (<= ${cap:,})",
-        "Scatter plot and quartile bar chart comparing scrubbed description length against price",
-    ),
-    (
-        "data_quality_summary.png",
-        "Valid prices and data quality summary",
-        "Horizontal bar chart comparing valid priced items against missing prices, duplicates, and edge cases",
-    ),
-]
-for row_start in (0, 2):
-    col_left, col_right = st.columns(2)
-    for col, (filename, title, alt_text) in zip((col_left, col_right), fig_specs[row_start : row_start + 2]):
-        fig_path = FIGURES_DIR / filename
-        with col.card(title, icon=":material/bar_chart:"):
-            if fig_path.exists():
-                st.image(str(fig_path), alt=alt_text, width="stretch")
-            else:
-                st.warning(f"Missing `{fig_path.name}`. Run `notebooks/01_eda.ipynb` to generate it.")
+# 2. Price distribution and outlier boxplot (reacts to Price scope)
+st.subheader("2. Price distribution and outliers", anchor=False)
+row1_left, row1_right = st.columns(2)
 
-# 3. Interactive comparisons built directly from reports/summary.json.
-st.subheader("3. Interactive comparisons", anchor=False)
-left_col, right_col = st.columns(2)
+with row1_left.card(
+    "Price distribution",
+    icon=":material/bar_chart:",
+    caption=f"40 exact USD bins for {scope_label} ({stats['count']:,} items)",
+):
+    hist_df = pd.DataFrame(hist_rows)[["label", "count"]].rename(
+        columns={"label": "Price range", "count": "Items"}
+    )
+    med_label = nearest_bin_label(hist_rows, stats["median"])
+    mean_label = nearest_bin_label(hist_rows, stats["mean"])
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}, "valueFormatter": "%,d"},
+            "dataset": {"source": hist_df},
+            "xAxis": {"type": "category", "axisLabel": {"rotate": 35, "interval": 4}},
+            "yAxis": {"type": "value", "axisLabel": {"formatter": "compact"}},
+            "series": [
+                {
+                    "type": "bar",
+                    "name": "Items",
+                    "barCategoryGap": "4%",
+                    "encode": {"x": "Price range", "y": "Items"},
+                    "markLine": {
+                        "symbol": "none",
+                        "label": {"position": "insideEndTop"},
+                        "data": [
+                            {"xAxis": med_label, "name": "Median", "label": {"formatter": f"Median ${stats['median']:,.2f}"}},
+                            {"xAxis": mean_label, "name": "Mean", "label": {"formatter": f"Mean ${stats['mean']:,.2f}"}},
+                        ],
+                    },
+                }
+            ],
+        },
+        height=320,
+        alt=f"Price distribution histogram for {scope_label} with median at ${stats['median']:,.2f} and mean at ${stats['mean']:,.2f}",
+    )
 
-with left_col.card(
+with row1_right.card(
+    "Price outliers and IQR fence",
+    icon=":material/candlestick_chart:",
+    caption=f"5-number summary for {scope_label} (upper fence: ${stats['outlier_high']:,.2f})",
+):
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "item"},
+            "xAxis": {"type": "value", "name": "Price (USD)", "axisLabel": {"formatter": "dollar"}},
+            "yAxis": {"type": "category", "data": [scope_label]},
+            "series": [
+                {
+                    "type": "boxplot",
+                    "name": scope_label,
+                    "data": [[stats["min"], stats["p25"], stats["median"], stats["p75"], stats["max"]]],
+                    "markLine": {
+                        "symbol": "none",
+                        "data": [
+                            {
+                                "xAxis": stats["outlier_high"],
+                                "name": "IQR fence",
+                                "label": {"formatter": f"IQR fence ${stats['outlier_high']:,.0f}", "position": "insideEndTop"},
+                            }
+                        ],
+                    },
+                }
+            ],
+        },
+        height=320,
+        alt=f"Price boxplot for {scope_label} from ${stats['min']:,.2f} to ${stats['max']:,.2f} with IQR upper fence at ${stats['outlier_high']:,.2f}",
+    )
+
+# 3. Data quality chart and price percentiles
+st.subheader("3. Data quality and percentiles", anchor=False)
+row2_left, row2_right = st.columns(2)
+quality_df = build_quality_df(summary)
+
+with row2_left.card(
+    "Valid prices and data quality summary",
+    icon=":material/fact_check:",
+    caption=f"Full {total_rows:,} raw records",
+):
+    dq_chart_df = quality_df.sort_values("Count", ascending=True).reset_index(drop=True)
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}, "valueFormatter": "%,d"},
+            "dataset": {"source": dq_chart_df},
+            "grid": {"left": "36%", "right": "12%", "top": "8%", "bottom": "12%"},
+            "xAxis": {"type": "value", "axisLabel": {"formatter": "compact"}},
+            "yAxis": {"type": "category"},
+            "series": [
+                {
+                    "type": "bar",
+                    "name": "Records",
+                    "encode": {"x": "Count", "y": "Check"},
+                    "label": {"show": True, "position": "right", "formatter": "compact"},
+                }
+            ],
+        },
+        height=320,
+        alt="Horizontal bar chart comparing valid priced items against missing prices, duplicates, and edge cases",
+    )
+
+with row2_right.card(
     "Price percentiles",
     icon=":material/stacked_bar_chart:",
     caption=f"USD distribution for {scope_label}",
@@ -201,13 +283,57 @@ with left_col.card(
             "dataset": {"source": quantiles_df},
             "xAxis": {"type": "category"},
             "yAxis": {"type": "value", "axisLabel": {"formatter": "dollar"}},
-            "series": [{"type": "bar", "name": "Price (USD)"}],
+            "series": [
+                {
+                    "type": "bar",
+                    "name": "Price (USD)",
+                    "encode": {"x": "Percentile", "y": "Price"},
+                    "label": {"show": True, "position": "top", "formatter": "dollar"},
+                }
+            ],
         },
-        height=300,
+        height=320,
         alt=f"Price percentiles from min to P99 for {scope_label}, rising steeply at P95 and P99",
     )
 
-with right_col.card(
+# 4. Price vs text length (real scatter + quartile grouped bars)
+st.subheader("4. Price vs. text length", anchor=False)
+row3_left, row3_right = st.columns(2)
+
+with row3_left.card(
+    "Price vs. scrubbed text length",
+    icon=":material/scatter_plot:",
+    caption=chart_data["sample_note"],
+):
+    scatter_df = pd.DataFrame(chart_data["scatter_5k"]).rename(
+        columns={"text_length": "Text length (chars)", "price": "Price (USD)"}
+    )
+    st.echarts_chart(
+        {
+            "tooltip": {"trigger": "item"},
+            "dataset": {"source": scatter_df},
+            "xAxis": {"type": "value", "name": "Chars", "axisLabel": {"formatter": "compact"}},
+            "yAxis": {"type": "value", "name": "USD", "axisLabel": {"formatter": "dollar"}},
+            "dataZoom": [{"type": "inside"}],
+            "series": [
+                {
+                    "type": "scatter",
+                    "name": "Item",
+                    "symbolSize": 5,
+                    "itemStyle": {"opacity": 0.4},
+                    "encode": {
+                        "x": "Text length (chars)",
+                        "y": "Price (USD)",
+                        "tooltip": ["Text length (chars)", "Price (USD)"],
+                    },
+                }
+            ],
+        },
+        height=320,
+        alt="Scatter plot of scrubbed text length against actual USD price for real sampled Electronics items",
+    )
+
+with row3_right.card(
     "Price by text length quartile",
     icon=":material/text_fields:",
     caption=f"Median vs mean USD (<= ${cap:,} cap)",
@@ -227,21 +353,21 @@ with right_col.card(
                 {"type": "bar", "name": "Mean", "encode": {"x": "Text length", "y": "Mean"}},
             ],
         },
-        height=300,
+        height=320,
         alt="Median and mean price by text length quartile, longest descriptions cost most",
     )
 
-# 4. Complete data tables matching the full EDA summary.
-st.subheader("4. Data quality, length quartiles, and extremes", anchor=False)
+# 5. Complete data tables
+st.subheader("5. Summary tables", anchor=False)
 table_left, table_right = st.columns(2)
 
 with table_left.card(
     "Data quality summary",
-    icon=":material/fact_check:",
-    caption="Full 1.61M raw dataset checks",
+    icon=":material/table_view:",
+    caption=f"Full {total_rows:,} raw dataset checks",
 ):
     st.dataframe(
-        build_quality_df(summary),
+        quality_df,
         hide_index=True,
         alt="Data quality counts and shares across the full Electronics dataset",
         column_config={
@@ -307,5 +433,5 @@ with st.card(
 
 st.caption(
     "Source: [McAuley-Lab/Amazon-Reviews-2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) | "
-    "Built with Streamlit 1.69"
+    "Built with Streamlit 1.69 and Apache ECharts"
 )

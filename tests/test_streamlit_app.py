@@ -11,7 +11,7 @@ def _metrics_by_label(at: AppTest) -> dict[str, str]:
     return {m.label: m.value for m in at.metric}
 
 
-def test_app_renders_all_visuals_and_tables():
+def test_app_renders_native_charts_without_static_images():
     at = AppTest.from_file(APP_PATH, default_timeout=10).run()
 
     assert not at.exception
@@ -22,15 +22,16 @@ def test_app_renders_all_visuals_and_tables():
     assert metrics["Mean price"] == "$69.70"
     assert metrics["IQR outliers"] == "69,727"
 
-    # All 4 notebook figures must render visibly (not hidden in a collapsed expander).
-    assert len(at.get("image")) == 4
-    assert len(at.expander) == 0
-
-    # Both ECharts charts should include non-empty dataframe sources.
-    assert len(at.echarts_chart) == 2
+    # Zero static PNG images; all 6 visualizations are native interactive ECharts.
+    assert len(at.get("image")) == 0
+    assert len(at.echarts_chart) == 6
     for chart in at.echarts_chart:
-        source_name = chart.spec["dataset"]["source"]["name"]
-        assert len(chart.datasets[source_name]) > 0
+        if "dataset" in chart.spec:
+            source_name = chart.spec["dataset"]["source"]["name"]
+            assert len(chart.datasets[source_name]) > 0
+        else:
+            # Boxplot passes its 5-number summary directly in series.data.
+            assert len(chart.spec["series"][0]["data"]) == 1
 
     # Data quality (8 checks), length quartiles (4 rows), and scope extremes (6 rows).
     assert len(at.dataframe) == 3
@@ -39,15 +40,17 @@ def test_app_renders_all_visuals_and_tables():
     assert len(at.dataframe[2].value) == 6
 
 
-def test_switching_scope_updates_kpis():
+def test_switching_scope_updates_kpis_and_boxplot():
     at = AppTest.from_file(APP_PATH, default_timeout=10).run()
 
     at.segmented_control(key="scope").set_value("Chart cap (<= $5,000)").run()
     assert not at.exception
     assert _metrics_by_label(at)["Mean price"] == "$93.09"
+    assert at.echarts_chart[1].spec["series"][0]["data"][0][4] == 5000.0
 
     at.segmented_control(key="scope").set_value("Full dataset").run()
     assert not at.exception
     metrics = _metrics_by_label(at)
     assert metrics["Mean price"] == "$96.46"
     assert metrics["IQR outliers"] == "74,822"
+    assert at.echarts_chart[1].spec["series"][0]["data"][0][4] == 44630.0

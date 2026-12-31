@@ -1,5 +1,14 @@
 import json, re
 
+from .constants import (
+    MAX_PRICE,
+    MAX_TEXT_EACH,
+    MAX_TEXT_TOTAL,
+    MIN_CHARS,
+    MIN_PRICE,
+    REMOVALS,
+)
+
 def simplify(text_list):
     """
     Return a simplified string without too much whitespace and limited to MAX_TEXT characters

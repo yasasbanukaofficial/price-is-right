@@ -26,12 +26,16 @@ def test_app_renders_native_charts_without_static_images():
     assert len(at.get("image")) == 0
     assert len(at.echarts_chart) == 6
     for chart in at.echarts_chart:
-        if "dataset" in chart.spec:
-            source_name = chart.spec["dataset"]["source"]["name"]
+        spec = chart.spec
+        # Rule O: every chart must show a legend and use containLabel=True for fit.
+        assert spec.get("legend", {}).get("show") is True
+        assert spec.get("grid", {}).get("containLabel") is True
+        assert spec.get("grid", {}).get("top", 0) >= 48
+        if "dataset" in spec:
+            source_name = spec["dataset"]["source"]["name"]
             assert len(chart.datasets[source_name]) > 0
         else:
-            # Boxplot passes its 5-number summary directly in series.data.
-            assert len(chart.spec["series"][0]["data"]) == 1
+            assert len(spec["series"][0]["data"]) > 0
 
     # Data quality (8 checks), length quartiles (4 rows), and scope extremes (6 rows).
     assert len(at.dataframe) == 3

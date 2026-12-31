@@ -13,6 +13,13 @@ import streamlit as st
 
 REPORTS_DIR = Path(__file__).resolve().parent / "reports"
 DATASET_URL = "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023"
+CHART_HEIGHT = 360
+
+# Shared responsive layout defaults (see rule O in .agents/README.md):
+# containLabel=True auto-sizes axis label margins so bars fill their card,
+# while top=56 leaves clear breathing room for the legend and labels.
+BASE_GRID = {"left": "3%", "right": "6%", "top": 56, "bottom": 18, "containLabel": True}
+BASE_LEGEND = {"show": True, "top": 0, "left": "center"}
 
 SCOPES = {
     "Focus (<= $1,000)": ("focused_1k_stats", "hist_1k"),
@@ -169,30 +176,55 @@ with row1_left.card(
     )
     med_label = nearest_bin_label(hist_rows, stats["median"])
     mean_label = nearest_bin_label(hist_rows, stats["mean"])
+    med_legend = f"Median (${stats['median']:,.2f})"
+    mean_legend = f"Mean (${stats['mean']:,.2f})"
     st.echarts_chart(
         {
+            "legend": {**BASE_LEGEND, "data": ["Items", med_legend, mean_legend]},
             "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}, "valueFormatter": "%,d"},
             "dataset": {"source": hist_df},
-            "xAxis": {"type": "category", "axisLabel": {"rotate": 35, "interval": 4}},
+            "grid": {**BASE_GRID, "bottom": 28},
+            "xAxis": {"type": "category", "axisLabel": {"rotate": 32, "interval": 4}},
             "yAxis": {"type": "value", "axisLabel": {"formatter": "compact"}},
             "series": [
                 {
                     "type": "bar",
                     "name": "Items",
-                    "barCategoryGap": "4%",
+                    "barCategoryGap": "8%",
                     "encode": {"x": "Price range", "y": "Items"},
+                },
+                {
+                    # Legend-linked reference line so median stays readable without overlapping bars.
+                    "type": "line",
+                    "name": med_legend,
+                    "color": "#16A34A",
+                    "symbol": "none",
+                    "lineStyle": {"type": "dashed", "width": 2},
                     "markLine": {
                         "symbol": "none",
-                        "label": {"position": "insideEndTop"},
-                        "data": [
-                            {"xAxis": med_label, "name": "Median", "label": {"formatter": f"Median ${stats['median']:,.2f}"}},
-                            {"xAxis": mean_label, "name": "Mean", "label": {"formatter": f"Mean ${stats['mean']:,.2f}"}},
-                        ],
+                        "silent": True,
+                        "lineStyle": {"type": "dashed", "width": 2, "color": "#16A34A"},
+                        "label": {"show": True, "rotate": 0, "position": "end", "distance": 6, "formatter": f"Median ${stats['median']:,.2f}"},
+                        "data": [{"xAxis": med_label}],
                     },
-                }
+                },
+                {
+                    "type": "line",
+                    "name": mean_legend,
+                    "color": "#F59E0B",
+                    "symbol": "none",
+                    "lineStyle": {"type": "dotted", "width": 2},
+                    "markLine": {
+                        "symbol": "none",
+                        "silent": True,
+                        "lineStyle": {"type": "dotted", "width": 2, "color": "#F59E0B"},
+                        "label": {"show": True, "rotate": 0, "position": "end", "distance": 22, "formatter": f"Mean ${stats['mean']:,.2f}"},
+                        "data": [{"xAxis": mean_label}],
+                    },
+                },
             ],
         },
-        height=320,
+        height=CHART_HEIGHT,
         alt=f"Price distribution histogram for {scope_label} with median at ${stats['median']:,.2f} and mean at ${stats['mean']:,.2f}",
     )
 
@@ -201,30 +233,38 @@ with row1_right.card(
     icon=":material/candlestick_chart:",
     caption=f"5-number summary for {scope_label} (upper fence: ${stats['outlier_high']:,.2f})",
 ):
+    fence_legend = f"IQR fence (${stats['outlier_high']:,.0f})"
     st.echarts_chart(
         {
+            "legend": {**BASE_LEGEND, "data": [scope_label, fence_legend]},
             "tooltip": {"trigger": "item"},
-            "xAxis": {"type": "value", "name": "Price (USD)", "axisLabel": {"formatter": "dollar"}},
+            "grid": {**BASE_GRID, "right": "8%"},
+            "xAxis": {"type": "value", "name": "Price (USD)", "nameLocation": "middle", "nameGap": 28, "axisLabel": {"formatter": "dollar"}},
             "yAxis": {"type": "category", "data": [scope_label]},
             "series": [
                 {
                     "type": "boxplot",
                     "name": scope_label,
+                    "boxWidth": ["25%", "45%"],
                     "data": [[stats["min"], stats["p25"], stats["median"], stats["p75"], stats["max"]]],
+                },
+                {
+                    "type": "line",
+                    "name": fence_legend,
+                    "color": "#EF4444",
+                    "symbol": "none",
+                    "lineStyle": {"type": "dashed", "width": 2},
                     "markLine": {
                         "symbol": "none",
-                        "data": [
-                            {
-                                "xAxis": stats["outlier_high"],
-                                "name": "IQR fence",
-                                "label": {"formatter": f"IQR fence ${stats['outlier_high']:,.0f}", "position": "insideEndTop"},
-                            }
-                        ],
+                        "silent": True,
+                        "lineStyle": {"type": "dashed", "width": 2, "color": "#EF4444"},
+                        "label": {"show": True, "rotate": 0, "position": "end", "distance": 6, "formatter": f"Fence ${stats['outlier_high']:,.0f}"},
+                        "data": [{"xAxis": stats["outlier_high"]}],
                     },
-                }
+                },
             ],
         },
-        height=320,
+        height=CHART_HEIGHT,
         alt=f"Price boxplot for {scope_label} from ${stats['min']:,.2f} to ${stats['max']:,.2f} with IQR upper fence at ${stats['outlier_high']:,.2f}",
     )
 
@@ -241,9 +281,10 @@ with row2_left.card(
     dq_chart_df = quality_df.sort_values("Count", ascending=True).reset_index(drop=True)
     st.echarts_chart(
         {
+            "legend": BASE_LEGEND,
             "tooltip": {"trigger": "axis", "axisPointer": {"type": "shadow"}, "valueFormatter": "%,d"},
             "dataset": {"source": dq_chart_df},
-            "grid": {"left": "36%", "right": "12%", "top": "8%", "bottom": "12%"},
+            "grid": {**BASE_GRID, "right": "10%"},
             "xAxis": {"type": "value", "axisLabel": {"formatter": "compact"}},
             "yAxis": {"type": "category"},
             "series": [
@@ -255,7 +296,7 @@ with row2_left.card(
                 }
             ],
         },
-        height=320,
+        height=CHART_HEIGHT,
         alt="Horizontal bar chart comparing valid priced items against missing prices, duplicates, and edge cases",
     )
 
@@ -279,8 +320,10 @@ with row2_right.card(
     )
     st.echarts_chart(
         {
+            "legend": BASE_LEGEND,
             "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
             "dataset": {"source": quantiles_df},
+            "grid": BASE_GRID,
             "xAxis": {"type": "category"},
             "yAxis": {"type": "value", "axisLabel": {"formatter": "dollar"}},
             "series": [
@@ -292,7 +335,7 @@ with row2_right.card(
                 }
             ],
         },
-        height=320,
+        height=CHART_HEIGHT,
         alt=f"Price percentiles from min to P99 for {scope_label}, rising steeply at P95 and P99",
     )
 
@@ -310,17 +353,19 @@ with row3_left.card(
     )
     st.echarts_chart(
         {
+            "legend": BASE_LEGEND,
             "tooltip": {"trigger": "item"},
             "dataset": {"source": scatter_df},
-            "xAxis": {"type": "value", "name": "Chars", "axisLabel": {"formatter": "compact"}},
+            "grid": {**BASE_GRID, "bottom": 32},
+            "xAxis": {"type": "value", "name": "Chars", "nameLocation": "middle", "nameGap": 26, "axisLabel": {"formatter": "compact"}},
             "yAxis": {"type": "value", "name": "USD", "axisLabel": {"formatter": "dollar"}},
             "dataZoom": [{"type": "inside"}],
             "series": [
                 {
                     "type": "scatter",
-                    "name": "Item",
+                    "name": "Sampled items",
                     "symbolSize": 5,
-                    "itemStyle": {"opacity": 0.4},
+                    "itemStyle": {"opacity": 0.45},
                     "encode": {
                         "x": "Text length (chars)",
                         "y": "Price (USD)",
@@ -329,7 +374,7 @@ with row3_left.card(
                 }
             ],
         },
-        height=320,
+        height=CHART_HEIGHT,
         alt="Scatter plot of scrubbed text length against actual USD price for real sampled Electronics items",
     )
 
@@ -343,17 +388,28 @@ with row3_right.card(
     ].rename(columns={"length_bin": "Text length", "median": "Median", "mean": "Mean"})
     st.echarts_chart(
         {
-            "legend": {},
+            "legend": BASE_LEGEND,
             "tooltip": {"trigger": "axis", "valueFormatter": "dollar"},
             "dataset": {"source": length_chart_df},
-            "xAxis": {"type": "category"},
+            "grid": BASE_GRID,
+            "xAxis": {"type": "category", "axisLabel": {"interval": 0, "width": 95, "overflow": "break"}},
             "yAxis": {"type": "value", "axisLabel": {"formatter": "dollar"}},
             "series": [
-                {"type": "bar", "name": "Median", "encode": {"x": "Text length", "y": "Median"}},
-                {"type": "bar", "name": "Mean", "encode": {"x": "Text length", "y": "Mean"}},
+                {
+                    "type": "bar",
+                    "name": "Median",
+                    "encode": {"x": "Text length", "y": "Median"},
+                    "label": {"show": True, "position": "top", "formatter": "dollar"},
+                },
+                {
+                    "type": "bar",
+                    "name": "Mean",
+                    "encode": {"x": "Text length", "y": "Mean"},
+                    "label": {"show": True, "position": "top", "formatter": "dollar"},
+                },
             ],
         },
-        height=320,
+        height=CHART_HEIGHT,
         alt="Median and mean price by text length quartile, longest descriptions cost most",
     )
 

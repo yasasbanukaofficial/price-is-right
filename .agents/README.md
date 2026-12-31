@@ -98,6 +98,7 @@ loss.backward()
 - **L.** Preserve reproducibility through dependency and configuration management.
 - **M.** **Branch hierarchy (`main` > `prod` > `dev`).** Never touch or merge into `main` or `prod`. Always create feature branches from `dev`; merging into `dev` is allowed.
 - **N.** **Flag large/stacked PRs.** If a PR has more than 30 changed files, inform the user immediately before proceeding (avoid stacking PRs on top of previous unmerged PRs).
+- **O.** **Chart layout & responsiveness.** Every dashboard chart (ECharts/Plotly/etc.) must: (1) use responsive auto-sizing margins (`grid.containLabel: true` — never hardcoded large offsets like `left: "36%"`) so bars/plots fill their card without clipping or dead space; (2) display a visible `legend` with clear spacing above the plot area (`grid.top >= 48`); (3) keep `markLine`/reference labels horizontal (`rotate: 0`) and offset so they never overlap bars or each other; and (4) use consistent `height` and `width="stretch"` across sibling cards.
 
 ---
 
